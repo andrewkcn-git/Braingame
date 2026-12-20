@@ -760,6 +760,65 @@ function soundPart(ch) {
  });
 });
 
+/* 1E. All 26 letter sounds (26 levels, Age 3–4) — GB-19: one question per letter a–z in phonics teaching order (not A–Z), so every letter sound is heard. Stable ids read-211..read-236 (assigned below) keep saved progress on existing levels. */
+[
+ ['s', '☀️', 'sun', '⚽', 'ball', '🐱', 'cat'],
+ ['a', '🍎', 'apple', '🐶', 'dog', '🐟', 'fish'],
+ ['t', '🐯', 'tiger', '🌙', 'moon', '🐷', 'pig'],
+ ['p', '🐷', 'pig', '☀️', 'sun', '🎩', 'hat'],
+ ['i', '🪲', 'insect', '🐭', 'mouse', '🍎', 'apple'],
+ ['n', '🪺', 'nest', '🦁', 'lion', '🚌', 'bus'],
+ ['m', '🌙', 'moon', '☀️', 'sun', '🐶', 'dog'],
+ ['d', '🐶', 'dog', '⚽', 'ball', '🐐', 'goat'],
+ ['g', '🐐', 'goat', '🐶', 'dog', '🐱', 'cat'],
+ ['o', '🐙', 'octopus', '🍎', 'apple', '☂️', 'umbrella'],
+ ['c', '🐱', 'cat', '☀️', 'sun', '🐶', 'dog'],
+ ['k', '🪁', 'kite', '🎩', 'hat', '🦁', 'lion'],
+ ['e', '🥚', 'egg', '🍎', 'apple', '🪲', 'insect'],
+ ['u', '☂️', 'umbrella', '🐙', 'octopus', '🥚', 'egg'],
+ ['r', '🐰', 'rabbit', '🌙', 'moon', '⚽', 'ball'],
+ ['h', '🎩', 'hat', '⚽', 'ball', '🐟', 'fish'],
+ ['b', '⚽', 'ball', '🐶', 'dog', '🐷', 'pig'],
+ ['f', '🐟', 'fish', '🚐', 'van', '🎩', 'hat'],
+ ['l', '🦁', 'lion', '🐰', 'rabbit', '🌙', 'moon'],
+ ['j', '🍓', 'jam', '🐐', 'goat', '🪀', 'yo-yo'],
+ ['v', '🚐', 'van', '🕸️', 'web', '🐟', 'fish'],
+ ['w', '🕸️', 'web', '🚐', 'van', '🌙', 'moon'],
+ ['y', '🪀', 'yo-yo', '🍓', 'jam', '🕸️', 'web'],
+ ['z', '🦓', 'zebra', '☀️', 'sun', '⚽', 'ball'],
+ ['q', '👑', 'queen', '🐱', 'cat', '🪁', 'kite']
+].forEach(function (r) {
+ var l = r[0], p = PH[l];
+ addP(A, 'letters26', '🔤', {
+  kind: 'pick', newId: true,
+  say: ['Which picture starts with ', soundPart(l), '?'],
+  readOpts: true,
+  opts: [
+   { t: em(r[1], r[2]), s: r[2] },
+   { t: em(r[3], r[4]), s: r[4], why: r[4] + ' starts with a different sound.' },
+   { t: em(r[5], r[6]), s: r[6], why: r[6] + ' starts with a different sound.' }
+  ],
+  hint: ['Listen to the sound, then say each picture name slowly. ' + p.shape],
+  how: [r[2] + ' starts with ', soundPart(l), '. The letter ' + l + ' makes this sound.']
+ });
+});
+/* x is usually heard at the end of a word, so its question asks for the ending sound. */
+(function () {
+ var p = PH.x;
+ addP(A, 'letters26', '🔤', {
+  kind: 'pick', newId: true,
+  say: ['Which picture ends with ', soundPart('x'), '?'],
+  readOpts: true,
+  opts: [
+   { t: em('📦', 'box'), s: 'box' },
+   { t: em('🚌', 'bus'), s: 'bus', why: 'bus ends with a different sound.' },
+   { t: em('🐱', 'cat'), s: 'cat', why: 'cat ends with a different sound.' }
+  ],
+  hint: ['Listen to the sound, then say each picture name slowly. ' + p.shape],
+  how: ['box ends with ', soundPart('x'), '. The letter x makes this sound.']
+ });
+})();
+
 /* ================= STAGE 2: CORE LETTER SOUNDS (48 levels — SATPIN first, sounds NOT names!) ================= */
 /* 2A. SATPIN sound-to-letter (6 levels, Age 3–4) */
 [
@@ -1048,6 +1107,18 @@ function soundPart(ch) {
  });
 });
 
+/* GB-19: give the 26 new letter-sound levels stable ids read-211.. so existing read-N ids (and saved progress) stay unchanged; put x between w and y. */
+(function () {
+ var fresh = list.filter(function (q) { return q.newId; }), old = list.filter(function (q) { return !q.newId; });
+ old.forEach(function (q, i) { q.n = i + 1; q.id = 'read-' + (i + 1); }); /* restore original ids (the inserted levels shifted them) */
+ var xi = fresh.filter(function (q) { return q.opts[0].s === 'box'; })[0], wi = -1;
+ fresh = fresh.filter(function (q) { return q !== xi; });
+ fresh.forEach(function (q, i) { if (q.opts[0].s === 'web') wi = i; });
+ fresh.splice(wi + 1, 0, xi);
+ fresh.forEach(function (q, i) { delete q.newId; q.n = 211 + i; q.id = 'read-' + (211 + i); });
+ var at = 0; old.forEach(function (q, i) { if (q.topic === 'pa') at = i + 1; });
+ list = old.slice(0, at).concat(fresh, old.slice(at));
+})();
 D.qs = list.concat(D.qs.filter(function (q) { return q.cat !== 'read'; }));
 D.phonics = { count: list.length, PH: PH };
 })();
