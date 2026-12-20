@@ -268,12 +268,12 @@ var CJK = /[\u3400-\u9fff\uf900-\ufaff]+/g, HAS_CJK = /[\u3400-\u9fff\uf900-\ufa
 var PINYIN = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙ]/;
 /* Crisp spoken cues for every /.../ phoneme token so TTS never says "slash d slash" or letter names ("dee", "kay"). */
 var PHONEME_SPOKEN = {
- a: 'ah', ai: 'ay', ar: 'arr', b: 'buh', c: 'kuh', ch: 'chuh', d: 'duh',
- e: 'eh', ee: 'ee', er: 'err', f: 'fff', g: 'guh', h: 'huh', i: 'ih',
- j: 'juh', k: 'kuh', ks: 'kss', kw: 'kwuh', l: 'lll', m: 'mmm', n: 'nnn',
- ng: 'ngg', o: 'aw', oa: 'oh', oi: 'oy', oo: 'ooh', or: 'orr', ow: 'ow',
- p: 'puh', qu: 'kwuh', r: 'rrr', s: 'sss', sh: 'shh', t: 'tuh', th: 'thh',
- u: 'uh', v: 'vvv', w: 'wuh', x: 'kss', y: 'yuh', z: 'zzz'
+ a: 'ah', ai: 'ay', ar: 'arr', b: 'bah', c: 'kuh', ch: 'chuh', d: 'duh',
+ e: 'eh', ee: 'ee', er: 'err', f: 'fuh', g: 'guh', h: 'huh', i: 'ih',
+ j: 'juh', k: 'kuh', ks: 'kuss', kw: 'kwuh', l: 'luh', m: 'muh', n: 'nuh',
+ ng: 'nguh', o: 'aw', oa: 'oh', oi: 'oy', oo: 'ooh', or: 'orr', ow: 'ow',
+ p: 'puh', qu: 'kwuh', r: 'ruh', s: 'suh', sh: 'shuh', t: 'tuh', th: 'thuh',
+ u: 'uh', v: 'vuh', w: 'wuh', x: 'kuss', y: 'yuh', z: 'zuh'
 };
 function normalizeSpeech(t) {
  var s = String(t || '');
@@ -350,10 +350,10 @@ function pickEn(vs, gender) {
  var wantM = gender === 'm';
  var mRe = /\bmale\b|wayne|daniel|ryan|george|oliver|arthur|alex|google uk english male/i;
  var fRe = /female|luna|serena|kate|martha|libby|sonia|samantha|google uk english female/i;
- return f(function (v) { return lang(v) === 'en-sg' && (wantM ? mRe.test(nm(v)) : fRe.test(nm(v))); }) ||
-  f(function (v) { return lang(v) === 'en-sg'; }) ||
-  f(function (v) { return lang(v) === 'en-gb' && (wantM ? mRe.test(nm(v)) : fRe.test(nm(v))); }) ||
+ return f(function (v) { return lang(v) === 'en-gb' && (wantM ? mRe.test(nm(v)) : fRe.test(nm(v))); }) ||
   f(function (v) { return lang(v) === 'en-gb'; }) ||
+  f(function (v) { return lang(v) === 'en-sg' && (wantM ? mRe.test(nm(v)) : fRe.test(nm(v))); }) ||
+  f(function (v) { return lang(v) === 'en-sg'; }) ||
   f(function (v) { return lang(v) === 'en-au' || lang(v) === 'en-us'; }) ||
   f(function (v) { return lang(v).indexOf('en') === 0; });
 }
@@ -618,13 +618,13 @@ function addP(age, topic, ti, q) {
 
 /* Crisp phoneme speech cues (never letter names like "ess" or "tee", never "tuh") */
 var PH = {
- s: { sym: '/s/', cue: 'sss', ex: 'sun', shape: 's is curvy, like a slithering snake.' },
+ s: { sym: '/s/', cue: 'suh', ex: 'sun', shape: 's is curvy, like a slithering snake.' },
  a: { sym: '/a/', cue: 'ah', ex: 'apple', shape: 'a is round with a short stick on the right.' },
  t: { sym: '/t/', cue: 'tuh', ex: 'tiger', shape: 't is a tall line with a little cross.' },
  p: { sym: '/p/', cue: 'puh', ex: 'pig', shape: 'p goes down with a round head at the top.' },
  i: { sym: '/i/', cue: 'ih', ex: 'insect', shape: 'i is a short line with a dot on top.' },
- n: { sym: '/n/', cue: 'nnn', ex: 'nest', shape: 'n has one neat little arch.' },
- m: { sym: '/m/', cue: 'mmm', ex: 'moon', shape: 'm has two humps, like two hills.' },
+ n: { sym: '/n/', cue: 'nuh', ex: 'nest', shape: 'n has one neat little arch.' },
+ m: { sym: '/m/', cue: 'muh', ex: 'moon', shape: 'm has two humps, like two hills.' },
  d: { sym: '/d/', cue: 'duh', ex: 'dog', shape: 'd has a round tummy first, then a tall line.' },
  g: { sym: '/g/', cue: 'guh', ex: 'goat', shape: 'g has a round head and a curvy tail below.' },
  o: { sym: '/o/', cue: 'aw', ex: 'octopus', shape: 'o is a neat round circle.' },
@@ -632,17 +632,17 @@ var PH = {
  k: { sym: '/k/', cue: 'kuh', ex: 'kite', shape: 'k has a tall line with two kicking arms.' },
  e: { sym: '/e/', cue: 'eh', ex: 'egg', shape: 'e starts across the middle and curls around.' },
  u: { sym: '/u/', cue: 'uh', ex: 'umbrella', shape: 'u dips down like a smile.' },
- r: { sym: '/r/', cue: 'rrr', ex: 'rabbit', shape: 'r goes down and gives a little nod at the top.' },
+ r: { sym: '/r/', cue: 'ruh', ex: 'rabbit', shape: 'r goes down and gives a little nod at the top.' },
  h: { sym: '/h/', cue: 'huh', ex: 'hat', shape: 'h has a tall chimney and a little arch.' },
- b: { sym: '/b/', cue: 'buh', ex: 'ball', shape: 'b has a tall line first, then a round tummy on the right.' },
- f: { sym: '/f/', cue: 'fff', ex: 'fish', shape: 'f hooks over like a candy cane with a bar.' },
- l: { sym: '/l/', cue: 'lll', ex: 'lion', shape: 'l is one straight tall line.' },
+ b: { sym: '/b/', cue: 'bah', ex: 'ball', shape: 'b has a tall line first, then a round tummy on the right.' },
+ f: { sym: '/f/', cue: 'fuh', ex: 'fish', shape: 'f hooks over like a candy cane with a bar.' },
+ l: { sym: '/l/', cue: 'luh', ex: 'lion', shape: 'l is one straight tall line.' },
  j: { sym: '/j/', cue: 'juh', ex: 'jam', shape: 'j curls at the bottom with a dot on top.' },
- v: { sym: '/v/', cue: 'vvv', ex: 'van', shape: 'v goes down to a point and back up.' },
+ v: { sym: '/v/', cue: 'vuh', ex: 'van', shape: 'v goes down to a point and back up.' },
  w: { sym: '/w/', cue: 'wuh', ex: 'web', shape: 'w dips down and up twice, like two waves.' },
- x: { sym: '/x/', cue: 'kss', ex: 'box', shape: 'x is two lines that cross in the middle.' },
+ x: { sym: '/x/', cue: 'kuss', ex: 'box', shape: 'x is two lines that cross in the middle.' },
  y: { sym: '/y/', cue: 'yuh', ex: 'yo-yo', shape: 'y has a little cup with a tail underneath.' },
- z: { sym: '/z/', cue: 'zzz', ex: 'zebra', shape: 'z zigs across, zags down, and zigs across.' },
+ z: { sym: '/z/', cue: 'zuh', ex: 'zebra', shape: 'z zigs across, zags down, and zigs across.' },
  q: { sym: '/qu/', cue: 'kwuh', ex: 'queen', shape: 'q has a round head and a little tail on the right.' }
 };
 function soundPart(ch) {
@@ -1568,7 +1568,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function shuf(n, seed) { var a = [], s = seed || 1; for (var i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; var j = s % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-/* ---------- speech (Singapore MOE neural MP3s first, speechSynthesis fallback) ---------- */
+/* ---------- speech (neural MP3s first, speechSynthesis fallback) ---------- */
 var V = window.LN_VOICE, SP = { ok: false, en: null, zh: null, zhKind: null, n: 0, keep: [] }, audioOK = true, curAudio = null;
 try { SP.ok = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'; } catch (e) { SP.ok = false; }
 function voices() {
@@ -1926,7 +1926,7 @@ function settings() {
  var s = S(), p = P(), vg = getVG(), zhUI = isZ() || lvCat === 'chi';
  var row = function (k, ic, label) { return '<button class="srow' + (s[k] ? ' on' : '') + '" data-act="tog" data-k="' + k + '"><span>' + ic + '</span>' + label + '<b>' + (s[k] ? 'ON' : 'OFF') + '</b></button>'; };
  var vrow = '<div class="vrow"><span class="vlbl">' + (zhUI ? '声音：' : 'Voice:') + '</span><div class="vseg"><button class="vbtn' + (vg === 'f' ? ' on' : '') + '" data-act="setvg" data-g="f">👩 ' + (zhUI ? '女声' : 'Female') + '</button><button class="vbtn' + (vg === 'm' ? ' on' : '') + '" data-act="setvg" data-g="m">👨 ' + (zhUI ? '男声' : 'Male') + '</button></div></div>';
- var vs = 'Singapore MOE Neural Voice: ' + (vg === 'm' ? 'Wayne (en-SG) · Yunxi (zh-CN)' : 'Luna (en-SG) · Xiaoxiao (zh-CN)') + ' (automatic offline fallback).';
+ var vs = (vg === 'm' ? 'Clear English: Ryan (en-GB) · Mandarin: Yunxi (zh-CN)' : 'Clear English: Sonia (en-GB) · Mandarin: Xiaoxiao (zh-CN)') + ' (automatic offline fallback).';
  modal('<button class="rbtn close" data-act="close">✕</button><h2>Grown-ups</h2>' + row('voice', '🗣️', 'Read aloud') + vrow + row('slow', '🐢', 'Slower voice') + row('sfx', '🔔', 'Sound effects') + row('unlockAll', '🔓', 'Unlock all levels') +
   '<p class="small">' + esc(vs) + '</p><div class="row2"><button class="btn soft" data-act="codes">💾 Save code / Load code</button><button class="btn soft" data-act="players">👥 Switch player</button><button class="btn soft" data-act="resetp">↺ Reset ' + esc(p.name) + '</button>' + (store.profiles.length > 1 ? '<button class="btn soft" data-act="delp">🗑 Remove ' + esc(p.name) + '</button>' : '') + '</div><p class="small center">' + (storeOK ? 'Progress saves automatically on this device (every finished level). ' : '⚠ This browser is blocking saving, so progress will be lost when the page closes. Use Save code. ') + 'No ads, no purchases.</p>', true);
 }
