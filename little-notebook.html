@@ -678,7 +678,7 @@ function soundPart(ch) {
 ].forEach(function (r) {
  addP(A, 'pa', '👂', {
   kind: 'pick', show: em(r[0], r[1]),
-  say: ['Listen to the first sound in ' + r[1] + '. Which picture starts with the same sound?'],
+  say: [r[8] + ' is the starting sound in ' + r[1] + '. Which picture has the same beginning ' + r[8] + ' sound as ' + r[1] + '?'],
   readOpts: true,
   opts: [
    { t: em(r[2], r[3]), s: r[3] },
@@ -760,6 +760,7 @@ function soundPart(ch) {
  });
 });
 
+var ANCHOR = { s: 'sock', a: 'ant', t: 'tent', p: 'pear', i: 'ink', n: 'nose', m: 'map', d: 'duck', g: 'gift', o: 'ox', c: 'cup', k: 'key', e: 'elephant', u: 'up', r: 'rain', h: 'horse', b: 'bus', f: 'fan', l: 'leaf', j: 'jug', v: 'violin', w: 'watch', y: 'yak', z: 'zoo', q: 'quilt' };
 /* 1E. All 26 letter sounds (26 levels, Age 3–4) — GB-19: one question per letter a–z in phonics teaching order (not A–Z), so every letter sound is heard. Stable ids read-211..read-236 (assigned below) keep saved progress on existing levels. */
 [
  ['s', '☀️', 'sun', '⚽', 'ball', '🐱', 'cat'],
@@ -791,7 +792,7 @@ function soundPart(ch) {
  var l = r[0], p = PH[l];
  addP(A, 'letters26', '🔤', {
   kind: 'pick', newId: true,
-  say: ['Which picture starts with ', soundPart(l), '?'],
+  say: [PH[l].sym + ' is the starting sound in ' + ANCHOR[l] + '. Which picture has the same beginning ' + PH[l].sym + ' sound as ' + ANCHOR[l] + '?'],
   readOpts: true,
   opts: [
    { t: em(r[1], r[2]), s: r[2] },
@@ -802,12 +803,13 @@ function soundPart(ch) {
   how: [r[2] + ' starts with ', soundPart(l), '. The letter ' + l + ' makes this sound.']
  });
 });
+/* GB-20: anchor words for the 26 letter-sound questions — a different word with the same sound as the answer picture, so the prompt never names the answer. */
 /* x is usually heard at the end of a word, so its question asks for the ending sound. */
 (function () {
  var p = PH.x;
  addP(A, 'letters26', '🔤', {
   kind: 'pick', newId: true,
-  say: ['Which picture ends with ', soundPart('x'), '?'],
+  say: ['/ks/ is the ending sound in fox. Which picture has the same ending /ks/ sound as fox?'],
   readOpts: true,
   opts: [
    { t: em('📦', 'box'), s: 'box' },
@@ -1164,9 +1166,68 @@ function coins(list) { return '<div class="coins">' + list.map(function (k) { re
 function bar(len, col) { return '<svg class="bar" viewBox="0 0 140 26"><rect x="4" y="4" width="' + len + '" height="18" rx="9" fill="' + col + '" stroke="#6b5a50" stroke-width="3"/></svg>'; }
 function tower(h, col) { return '<svg class="tower" viewBox="0 0 50 110"><line x1="2" y1="107" x2="48" y2="107" stroke="#c9b6a6" stroke-width="3"/><rect x="9" y="' + (106 - h) + '" width="32" height="' + h + '" rx="9" fill="' + col + '" stroke="#6b5a50" stroke-width="3"/><circle cx="25" cy="' + (106 - h + 14) + '" r="4" fill="#fff"/></svg>'; }
 function measureSvg(n, obj, unit) {
- var u = 22, tot = 10, s = '<svg class="meas" viewBox="0 0 240 78"><rect x="10" y="8" width="' + (n * u) + '" height="22" rx="8" fill="' + (obj === 'pencil' ? '#ffd36b' : '#ff9ec1') + '" stroke="#6b5a50" stroke-width="3"/>';
- if (obj === 'pencil') s += '<polygon points="' + (10 + n * u) + ',8 ' + (10 + n * u + 12) + ',19 ' + (10 + n * u) + ',30" fill="#f2d2b0" stroke="#6b5a50" stroke-width="3" stroke-linejoin="round"/>';
- for (var i = 0; i < tot; i++) s += unit === 'clip' ? '<rect x="' + (12 + i * u) + '" y="42" width="' + (u - 4) + '" height="28" rx="9" fill="none" stroke="#8a919c" stroke-width="3"/><rect x="' + (16 + i * u) + '" y="48" width="' + (u - 12) + '" height="16" rx="5" fill="none" stroke="#8a919c" stroke-width="2"/>' : '<rect x="' + (10 + i * u) + '" y="42" width="' + u + '" height="' + u + '" fill="' + (i % 2 ? '#ffd6a5' : '#bfe0f7') + '" stroke="#6b5a50" stroke-width="2.5"/>';
+ /* GB-20: realistic pencil / satin ribbon / horizontal wire paper clips. Everything shares one coordinate system:
+    startX = 10, unit width u = 22, so the measured object spans exactly x = 10 .. 10 + n*u and unit i spans 10 + i*u .. 10 + (i+1)*u. */
+ var u = 22, tot = 10, x0 = 10, L = n * u, x1 = x0 + L, s = '', i, k;
+ s += '<svg class="meas" viewBox="0 0 240 84" data-n="' + n + '" data-x0="' + x0 + '" data-u="' + u + '"><defs>';
+ s += '<linearGradient id="gbErs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d3"/><stop offset="0.5" stop-color="#f48fb1"/><stop offset="1" stop-color="#d96a92"/></linearGradient>';
+ s += '<linearGradient id="gbFer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.35" stop-color="#c9d0d6"/><stop offset="0.7" stop-color="#9aa3ab"/><stop offset="1" stop-color="#cfd5da"/></linearGradient>';
+ s += '<linearGradient id="gbBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="0.45" stop-color="#ffd23f"/><stop offset="1" stop-color="#e9a91c"/></linearGradient>';
+ s += '<linearGradient id="gbWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfbd"/><stop offset="0.5" stop-color="#e8c295"/><stop offset="1" stop-color="#c99a66"/></linearGradient>';
+ s += '<linearGradient id="gbRib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3cf"/><stop offset="0.35" stop-color="#ff8fba"/><stop offset="0.7" stop-color="#f26aa0"/><stop offset="1" stop-color="#d94f88"/></linearGradient>';
+ s += '<linearGradient id="gbWire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset="0.5" stop-color="#a7b0b9"/><stop offset="1" stop-color="#6f7882"/></linearGradient>';
+ s += '<clipPath id="gbSpan' + n + obj + '"><rect x="' + x0 + '" y="0" width="' + L + '" height="84"/></clipPath></defs>';
+ var top = 7, bot = 33, mid = 20;
+ if (obj === 'pencil') {
+  var ew = 8, fw = 7, tipL = Math.min(24, L * 0.34), woodL = tipL * 0.78;
+  var bx0 = x0 + ew + fw, bx1 = x1 - tipL, woodX = x1 - woodL;
+  s += '<g class="mobj" clip-path="url(#gbSpan' + n + obj + ')">';
+  /* pink eraser with a curved (rounded) left end */
+  s += '<path d="M' + (x0 + 4) + ' ' + top + ' H' + (x0 + ew) + ' V' + bot + ' H' + (x0 + 4) + ' Q' + x0 + ' ' + bot + ' ' + x0 + ' ' + (bot - 4) + ' V' + (top + 4) + ' Q' + x0 + ' ' + top + ' ' + (x0 + 4) + ' ' + top + ' Z" fill="url(#gbErs)"/>';
+  /* silver metal ferrule with ridges */
+  s += '<rect x="' + (x0 + ew) + '" y="' + top + '" width="' + fw + '" height="' + (bot - top) + '" fill="url(#gbFer)"/>';
+  for (k = 1; k <= 3; k++) s += '<line x1="' + (x0 + ew + k * fw / 4) + '" y1="' + top + '" x2="' + (x0 + ew + k * fw / 4) + '" y2="' + bot + '" stroke="#7d868e" stroke-width="0.8"/>';
+  /* yellow painted barrel with subtle wooden edge lines */
+  s += '<rect x="' + bx0 + '" y="' + top + '" width="' + (bx1 - bx0) + '" height="' + (bot - top) + '" fill="url(#gbBar)"/>';
+  s += '<line x1="' + bx0 + '" y1="' + (top + 6) + '" x2="' + bx1 + '" y2="' + (top + 6) + '" stroke="#e0a417" stroke-width="1" opacity="0.8"/><line x1="' + bx0 + '" y1="' + (bot - 6) + '" x2="' + bx1 + '" y2="' + (bot - 6) + '" stroke="#d99a10" stroke-width="1" opacity="0.8"/>';
+  s += '<line x1="' + bx0 + '" y1="' + (top + 3) + '" x2="' + bx1 + '" y2="' + (top + 3) + '" stroke="#fff6c9" stroke-width="1.2" opacity="0.7"/>';
+  /* sharpened tan wood cone ending at the graphite, graphite point ending exactly at x1 */
+  s += '<polygon points="' + bx1 + ',' + top + ' ' + woodX + ',' + (mid - 3.2) + ' ' + woodX + ',' + (mid + 3.2) + ' ' + bx1 + ',' + bot + '" fill="url(#gbWood)"/>';
+  s += '<line x1="' + bx1 + '" y1="' + top + '" x2="' + bx1 + '" y2="' + bot + '" stroke="#c9921a" stroke-width="1"/>';
+  s += '<polygon points="' + woodX + ',' + (mid - 3.2) + ' ' + x1 + ',' + mid + ' ' + woodX + ',' + (mid + 3.2) + '" fill="#3b3b3f"/>';
+  /* thin outline that stays inside the span */
+  s += '<path d="M' + (x0 + 4) + ' ' + (top + 0.6) + ' H' + bx1 + ' L' + (x1 - 0.8) + ' ' + mid + ' L' + bx1 + ' ' + (bot - 0.6) + ' H' + (x0 + 4) + ' Q' + (x0 + 0.6) + ' ' + (bot - 0.6) + ' ' + (x0 + 0.6) + ' ' + (bot - 4) + ' V' + (top + 4) + ' Q' + (x0 + 0.6) + ' ' + (top + 0.6) + ' ' + (x0 + 4) + ' ' + (top + 0.6) + ' Z" fill="none" stroke="#6b5a50" stroke-width="1.2" stroke-linejoin="round"/>';
+  s += '</g>';
+ } else {
+  var rt = 8, rb = 32, notch = 7;
+  s += '<g class="mobj" clip-path="url(#gbSpan' + n + obj + ')">';
+  /* satin ribbon with swallowtail (V-cut) ends: outer corners sit exactly at x0 and x1 */
+  s += '<polygon points="' + x0 + ',' + rt + ' ' + x1 + ',' + rt + ' ' + (x1 - notch) + ',' + mid + ' ' + x1 + ',' + rb + ' ' + x0 + ',' + rb + ' ' + (x0 + notch) + ',' + mid + '" fill="url(#gbRib)" stroke="#b8407a" stroke-width="1.2" stroke-linejoin="round"/>';
+  /* soft wavy sheen highlight */
+  var d = 'M' + (x0 + notch + 3) + ' ' + (rt + 6), xx = x0 + notch + 3, up = true;
+  while (xx + 14 < x1 - notch - 3) { d += ' Q' + (xx + 7) + ' ' + (rt + (up ? 3 : 9)) + ' ' + (xx + 14) + ' ' + (rt + 6); xx += 14; up = !up; }
+  s += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45" stroke-linecap="round"/>';
+  /* stitched edge lines */
+  s += '<line x1="' + (x0 + 3) + '" y1="' + (rt + 3) + '" x2="' + (x1 - 3) + '" y2="' + (rt + 3) + '" stroke="#fff" stroke-width="0.9" stroke-dasharray="2.5 2" opacity="0.75"/>';
+  s += '<line x1="' + (x0 + 3) + '" y1="' + (rb - 3) + '" x2="' + (x1 - 3) + '" y2="' + (rb - 3) + '" stroke="#fff" stroke-width="0.9" stroke-dasharray="2.5 2" opacity="0.6"/>';
+  s += '</g>';
+ }
+ /* faint guide ticks at the start and at the measured end */
+ s += '<line x1="' + x0 + '" y1="4" x2="' + x0 + '" y2="76" stroke="#b9a89a" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/><line class="mend" x1="' + x1 + '" y1="4" x2="' + x1 + '" y2="76" stroke="#b9a89a" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>';
+ for (i = 0; i < tot; i++) {
+  var a = x0 + i * u, b = a + u;
+  if (unit === 'clip') {
+   /* horizontal metallic wire paper clip: outer rounded loop + inner U-bend; stroke 2 centred on a path inset by 1, so clip i spans exactly a..b */
+   var sw = 2, ins = sw / 2, la = a + ins + (i === 0 ? 0 : 0.6), lb = b - ins - (i === tot - 1 ? 0 : 0.6);
+   if (i === 0) la = a + ins; if (i === n - 1) lb = b - ins;
+   var ct = 48, cb = 62, cm = 55, r = (cb - ct) / 2; /* wide and low so each clip is clearly horizontal */
+   s += '<g class="clip" data-i="' + i + '">';
+   s += '<path d="M' + (la + r) + ' ' + ct + ' H' + (lb - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (lb - r) + ' ' + cb + ' H' + (la + r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (la + r) + ' ' + ct + ' Z" fill="none" stroke="url(#gbWire)" stroke-width="' + sw + '"/>';
+   s += '<path d="M' + (la + 3.5) + ' ' + (cm - 3) + ' H' + (lb - 5.5) + ' A2 2 0 0 1 ' + (lb - 5.5) + ' ' + (cm + 2.4) + ' H' + (la + 5) + '" fill="none" stroke="url(#gbWire)" stroke-width="1.5" stroke-linecap="round"/>';
+   s += '<path d="M' + (la + r) + ' ' + (ct + 0.4) + ' H' + (lb - r) + '" stroke="#ffffff" stroke-width="0.6" opacity="0.7"/>';
+   s += '</g>';
+  } else s += '<rect class="blk" x="' + a + '" y="44" width="' + u + '" height="' + u + '" fill="' + (i % 2 ? '#ffd6a5' : '#bfe0f7') + '" stroke="#6b5a50" stroke-width="2"/>';
+ }
  return s + '</svg>';
 }
 function rulerSvg(n) {
@@ -1256,9 +1317,9 @@ var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'A
 function day(n) { var i = DAYS.indexOf(n); return { t: '<span class="dayc" style="background:' + DC[i] + '">' + n.slice(0, 3) + '</span><small>' + n + '</small>', s: n }; }
 function mon(n) { var i = MONTHS.indexOf(n); return { t: '<span class="dayc" style="background:' + ['#bfe0f7', '#ffc2d1', '#c4eccb', '#fff1a8', '#ffd6a5', '#dccaf3'][i % 6] + '">' + n.slice(0, 3) + '</span><small>' + n + '</small>', s: n }; }
 function week(hl) { return '<div class="week">' + DAYS.map(function (d, i) { return '<span class="wd2' + (d === hl ? ' hl' : '') + '" style="background:' + DC[i] + '">' + d.charAt(0) + '</span>'; }).join('') + '</div>'; }
-/* Removed nonsensical cal-1 (star=today) and cal-2 (arrow=tomorrow); keep seq.cal = 2 so cal-3..cal-14 IDs stay intact for saved progress */
+/* Removed nonsensical cal-1 (star=today), cal-2 (arrow=tomorrow) and cal-3 (cake=tomorrow); keep seq.cal so cal-4..cal-14 IDs stay intact for saved progress */
 seq.cal = 2;
-pick('cal', B, 'Tap the picture for tomorrow.', [T(EM('🎂')), T(EM('🍎')), T(EM('🛝'))], 'Tomorrow comes after today. Look at the picture on the right, after today.', 'Tomorrow is after today, on the right. The cake is tomorrow.', { show: '<div class="tl"><span>' + EM('🍎') + '<small>yesterday</small></span><span class="mid">' + EM('🛝') + '<small>today</small></span><span>' + EM('🎂') + '<small>tomorrow</small></span></div>', chk: { t: 'none' } });
+seq.cal = 3; /* GB-20: removed cal-3 (apple=yesterday, slide=today, cake=tomorrow picture tap); keep cal-4..cal-14 IDs intact for saved progress */
 pick('cal', B, 'Tap Monday.', [day('Monday'), day('Saturday'), day('Thursday')], 'Monday is the first school day of the week.', 'This is Monday. It is the first school day.', { readOpts: true, chk: { t: 'none' } });
 pick('cal', B, 'How many days are in one week?', nums([7, 5, 10]), 'Sing the days. Monday, Tuesday... touch one colour for each day.', 'There are 7 days in a week: Monday to Sunday.', { show: week(''), chk: { t: 'weeklen', n: 7 } });
 pick('cal', B, 'Which day comes after Monday?', [day('Tuesday'), day('Friday'), day('Sunday')], 'Sing the days: Monday, ...', 'After Monday comes Tuesday.', { show: week('Monday'), readOpts: true, chk: { t: 'dayrel', from: 'Monday', d: 1, ans: 'Tuesday' } });
@@ -1593,8 +1654,8 @@ D.maths = { clockSvg: clockSvg, coin: coin, note: note, digHtml: digHtml, bands:
  });
  out.forEach(function (q, i) {
   q.n = i + 1;
-  /* two-character or longer answer words, and multi-picture answers, get one card per row so nothing is cramped */
-  if (q.opts.some(function (o) { return o.s && o.s.zh && o.s.zh.length >= 2; }) || q.id === 'chi-33' || q.id === 'chi-34' || q.zk && q.zk.pic && /^(🦆🦆|📖📖📖|🌸)/.test(q.zk.pic)) q.cols = 1;
+  /* two-character or longer answer words, and multi-picture answers, get one card per row so nothing is cramped (GB-20: 🌸🌸 so the single-flower picture question chi-118 stays a 3-column row) */
+  if (q.opts.some(function (o) { return o.s && o.s.zh && o.s.zh.length >= 2; }) || q.id === 'chi-33' || q.id === 'chi-34' || q.zk && q.zk.pic && /^(🦆🦆|📖📖📖|🌸🌸)/.test(q.zk.pic)) q.cols = 1;
  });
  D.qs = D.qs.filter(function (q) { return q.cat !== 'chi'; }).concat(out);
  D.zh = { count: out.length, fresh: NEW.length };
