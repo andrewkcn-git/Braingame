@@ -252,6 +252,16 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe0c2;box-shadow:0 4px
 @media (min-width:700px){.mrow .mascotpic{width:128px}.result .mascotpic{width:170px}}
 @media (max-height:700px) and (max-width:699px){.hint .mascotpic{width:40px;height:40px}}
 
+/* 20 Dec 2026: settings button on every screen + bigger themed sticker book */
+.hdr .setbtn{font-size:22px}
+.hdr .pill[data-act="stickers"]{padding-left:10px;padding-right:10px}
+.setmodal{z-index:80}
+.stprog{margin:0 0 8px}
+.stpage{border:3px dashed #eadbc8;border-radius:22px;padding:8px;margin:0 0 10px;background:#fffaf0}
+.stpt{font-weight:600;font-size:17px;margin:2px 4px 8px;display:flex;justify-content:space-between;gap:6px}
+.stpt span{color:#b08a5a}
+.stpage .stickers span{font-size:28px}
+
 </style><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -261,7 +271,7 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe0c2;box-shadow:0 4px
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 </head><body><div id="app"><div class="page" id="page"></div></div>
-<script>/* Voice selection, phoneme speech normalization, deterministic audio hashing, and Chinese/English splitting for speech. Pure functions: tested with mocked voice lists in test/voice-test.js */
+<script src="./tracker-config.js"></script><script>/* Voice selection, phoneme speech normalization, deterministic audio hashing, and Chinese/English splitting for speech. Pure functions: tested with mocked voice lists in test/voice-test.js */
 window.LN_VOICE = (function () {
 'use strict';
 var CJK = /[\u3400-\u9fff\uf900-\ufaff]+/g, HAS_CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
@@ -445,23 +455,22 @@ var POOL = [['🍎', 'apple'], ['🍌', 'banana'], ['⚽', 'ball'], ['🚗', 'ca
  ['🎂', 'cake'], ['🎩', 'hat'], ['🚌', 'bus'], ['🧸', 'teddy'], ['☀️', 'sun'], ['🐸', 'frog'], ['🏠', 'house'], ['⛵', 'boat'], ['🍦', 'ice cream'], ['🎈', 'balloon'], ['👟', 'shoe'], ['🐘', 'elephant']];
 var seed = 7; function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
 function pickN(n) { var a = POOL.slice(), out = []; while (out.length < n) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; }
-var TIPS = ['Say the names out loud — it helps you remember.', 'Make a little story with the pictures!', 'Point to each picture as you look.', 'Close your eyes and picture them in your head.'];
 [[2, 1, 'N1'], [2, 2, 'N1'], [2, 2, 'N2'], [3, 2, 'N2'], [3, 3, 'N2'], [3, 3, 'K1'], [4, 3, 'K1'], [4, 4, 'K2'], [5, 4, 'K2']].forEach(function (r, i) {
  var all = pickN(r[0] + r[1]);
  add('mem', r[2], { kind: 'mem', items: all.slice(0, r[0]), extra: all.slice(r[0]), say: ['Look carefully! Remember these ' + r[0] + ' pictures.'], say2: ['Tap all the pictures you saw.'],
-  how: ['You remembered ' + all.slice(0, r[0]).map(function (x) { return x[1]; }).join(', ') + '! Tip: ' + TIPS[i % 4]] });
+  how: ['You remembered ' + all.slice(0, r[0]).map(function (x) { return x[1]; }).join(', ') + '!'] });
 });
 [[3, 'N2'], [3, 'K1'], [4, 'K1'], [4, 'K1'], [4, 'K2'], [5, 'K2'], [5, 'P1']].forEach(function (r, i) {
  var all = pickN(r[0] + 2), miss = Math.floor(rnd() * r[0]);
  add('mem', r[1], { kind: 'miss', items: all.slice(0, r[0]), missing: miss, extra: all.slice(r[0]), say: ['Look at these ' + r[0] + ' pictures. One will hide!'], say2: ['Which one is missing?'],
-  how: ['The ' + all[miss][1] + ' was missing. Tip: ' + TIPS[(i + 1) % 4]] });
+  how: ['The ' + all[miss][1] + ' was missing.'] });
 });
 [[2, 'N1'], [2, 'N2'], [3, 'N2'], [3, 'K1'], [4, 'K1'], [4, 'K2'], [5, 'K2'], [6, 'P1'], [6, 'P1']].forEach(function (r) {
- add('mem', r[1], { kind: 'pairs', pairs: pickN(r[0]), say: ['Find the matching pairs! Tap two cards to turn them over.'], how: ['You found all ' + r[0] + ' pairs! Tip: remember where each picture was hiding.'] });
+ add('mem', r[1], { kind: 'pairs', pairs: pickN(r[0]), say: ['Find the matching pairs! Tap two cards to turn them over.'], how: ['You found all ' + r[0] + ' pairs!'] });
 });
 [[2, 'N2'], [2, 'K1'], [3, 'K1'], [3, 'K1'], [4, 'K2'], [4, 'K2'], [5, 'P1']].forEach(function (r) {
  var s = []; for (var k = 0; k < r[0]; k++) { var v; do { v = Math.floor(rnd() * 4); } while (k && v === s[k - 1]); s.push(v); }
- add('mem', r[1], { kind: 'simon', seq: s, say: ['Watch and listen! Then tap the animals in the same order.'], how: ['The order was ' + s.map(function (v) { return ['dog', 'cat', 'frog', 'chick'][v]; }).join(', ') + '. Tip: say the names in a little song!'] });
+ add('mem', r[1], { kind: 'simon', seq: s, say: ['Watch and listen! Then tap the animals in the same order.'], how: ['The order was ' + s.map(function (v) { return ['dog', 'cat', 'frog', 'chick'][v]; }).join(', ') + '.'] });
 });
 /* ================= MATHS ================= */
 function nopts(a, b, c) { return [a, b, c].map(function (x) { return { t: '<span class="num">' + x + '</span>', v: x }; }); }
@@ -470,7 +479,7 @@ var CE = ['🍎', '🐥', '⭐', '🐟', '🚗', '🌸', '🍓', '🎈', '🐞',
  var n = r[0], e = CE[i];
  var q = { calc: { op: 'count', n: n, e: e }, say: ['How many? Count them!'],
   hint: ['Touch each one and count out loud: one, two, three...', n > 10 ? 'One full box holds 10. Start at 10 and count on.' : 'Stop counting at the last one.', 'It’s one more than ' + (n - 1) + '.'],
-  how: ['There are ' + n + '. ' + (n > 10 ? 'A full ten-frame is 10, and ' + (n - 10) + ' more makes ' + n + '.' : 'The last number you say is how many!')] };
+  how: ['There are ' + n + '!' + (n > 10 ? ' A full ten-frame is 10, and ' + (n - 10) + ' more makes ' + n + '.' : '')] };
  if (r[1]) { q.kind = 'pick'; q.opts = nopts(n, r[1][0], r[1][1]); q.hint2 = [q.hint[1]]; q.hint = [q.hint[0]]; } else q.kind = 'num';
  add('math', r[2], q);
 });
@@ -1015,7 +1024,7 @@ function soundPart(ch) {
   say: ['Tap the tricky word: ' + r[0] + '.'],
   opts: [{ t: wrd(r[0]) }, { t: wrd(r[1]) }, { t: wrd(r[2]) }],
   hint: ['Look closely at the word. It starts with ' + r[0].charAt(0) + '.'],
-  how: ['This tricky word is “' + r[0] + '”. We learn to spot it by sight!']
+  how: ['This tricky word is “' + r[0] + '”.']
  });
 });
 
@@ -1661,17 +1670,46 @@ var TESLA_BADGE = 'data:image/webp;base64,UklGRoJsAABXRUJQVlA4WAoAAAAQAAAAKwEASA
 function mascot(mood, color) {
  return '<img class="mascotpic" src="' + (mood === 'sm' ? TESLA_ICON : TESLA_BADGE) + '" alt="Tesla" draggable="false">';
 }
+/* Usage tracker (20 Dec 2026): optional, offline-safe. Sends a small progress summary to the Google Sheet web app set in tracker-config.js. Does nothing when no URL is set. */
+function trackerDeviceId() {
+ var id = null; try { id = localStorage.getItem('brainGames.deviceId'); } catch (e) { }
+ if (!id || !/^dev_[a-z0-9]{8}$/.test(id)) {
+  var abc = 'abcdefghijklmnopqrstuvwxyz0123456789', s = '';
+  for (var i = 0; i < 8; i++) s += abc.charAt(Math.floor(Math.random() * abc.length));
+  id = 'dev_' + s; try { localStorage.setItem('brainGames.deviceId', id); } catch (e) { }
+ }
+ return id;
+}
+function reportUsageProgress(payload) {
+ try {
+  var url = (window.BRAINGAME_TRACKER_URL || '').trim(); if (!url || typeof fetch !== 'function') return;
+  payload.deviceId = trackerDeviceId(); payload.timestamp = new Date().toISOString();
+  fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), keepalive: true }).catch(function () { });
+ } catch (e) { }
+}
+function usageSummary(p, q) {
+ var subs = CATS.filter(function (c) { return BY[c.id].some(function (x) { return p.done[x.id]; }); }).map(function (c) { return c.name; });
+ var C = cat(q.cat), n = BY[q.cat].indexOf(q) + 1;
+ return { playerName: p.name, game: 'Little Brain Game', levelsCompleted: QS.filter(function (x) { return p.done[x.id]; }).length, stars: stars(p), stickers: stickers(p), lastSubject: C ? C.name : q.cat, subjectsPlayed: subs.join(', '), lastLevel: (C ? C.name : q.cat) + ' ' + n + ' (' + q.id + ')' };
+}
 /* ---------- screens ---------- */
 var page, G = null, lvCat = 'read';
 function $(s) { return page.querySelector(s); }
 function setPage(h) { page.innerHTML = h; page.scrollTop = 0; }
 function stars(p) { var s = 0; for (var k in p.done) s += p.done[k].stars || 0; return s; }
-function stickers(p) { return Math.min(STICK.length, Math.floor(stars(p) / 5)); }
+/* 20 Dec 2026: bigger sticker book (100 stickers in 5 themed pages of 20). The first 40 stickers keep the old rule (1 per 5 ⭐), so nobody loses a sticker; after that, 1 per 25 ⭐ so new stickers keep coming across all 590 levels. */
+var STICK2 = ['🐶🐱🐰🐻🐹🐭🐮🐷🐵🐔🦉🦇🐊🦈🐳🦭🐡🐢🦎🐍', '🍎🍌🍇🍊🍉🍓🍒🍑🍍🥝🥕🌽🥦🍅🥔🍞🧀🍩🍪🍫', '⚽🏀🏈🎾🏐🎱🏓🏸🥊🏆🥇🎯🎲🎮🧩🪁🎨🎸🎹🎺', '🚗🚕🚌🚓🚑🚒🚜🚲🛵🚂✈️🚀🛸🚁⛵🚢⚓🚦🗺️'];
+STICK2.forEach(function (pg) { Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(pg), function (x) { return x.segment; }).forEach(function (e) { if (STICK.length < 100 && STICK.indexOf(e) < 0) STICK.push(e); }); });
+['🌟', '💎', '👑', '🎀', '🧸', '🪐', '🍄', '🔔', '🎁', '🏅', '💖', '🧃'].forEach(function (e) { if (STICK.length < 100 && STICK.indexOf(e) < 0) STICK.push(e); });
+var STPAGES = [['📒', 'Sticker friends'], ['📒', 'Sticker friends'], ['🐾', 'More animals'], ['🍎', 'Yummy treats'], ['⚽', 'Games, sports & things that go']];
+function stickers(p) { var s = stars(p); return s < 200 ? Math.floor(s / 5) : Math.min(STICK.length, 40 + Math.floor((s - 200) / 25)); }
+function nextStickerStars(n) { return n < 40 ? (n + 1) * 5 : 200 + (n - 39) * 25; }
+var SETBTN = '<button class="rbtn setbtn" data-act="settings" aria-label="settings" title="Settings">⚙️</button>'; /* 20 Dec 2026: ⚙️ on every screen */
 var SWITCH = '<a class="rbtn switchg" href="./index.html" aria-label="Switch game" title="All Games">🏠</a>'; /* 20 Dec 2026: 1-tap back to the All Games picker (index.html) */
-function hdr(mid, left) { return '<div class="hdr">' + (left ? left + SWITCH : SWITCH + '<button class="rbtn" data-act="home" aria-label="home">◀</button>') + '<div class="lvl">' + mid + '</div><button class="pill" data-act="stickers">⭐ ' + (P() ? stars(P()) : 0) + '</button></div><div class="redline"></div>'; }
+function hdr(mid, left) { return '<div class="hdr">' + (left ? left + SWITCH : SWITCH + '<button class="rbtn" data-act="home" aria-label="home">◀</button>') + '<div class="lvl">' + mid + '</div><button class="pill" data-act="stickers">⭐ ' + (P() ? stars(P()) : 0) + '</button>' + SETBTN + '</div><div class="redline"></div>'; }
 function profiles() {
  G = null; stopSpeak();
- var h = '<div class="hdr">' + SWITCH + '<div class="lvl">Who’s playing?</div><span class="rbtn ghost" aria-hidden="true"></span></div><div class="redline"></div><div class="body"><div class="mrow">' + mascot('happy') + '<div class="bubble">Hi! I’m <b>Tesla</b>. Tap your picture!</div></div>';
+ var h = '<div class="hdr">' + SWITCH + '<div class="lvl">Who’s playing?</div>' + SETBTN + '</div><div class="redline"></div><div class="body"><div class="mrow">' + mascot('happy') + '<div class="bubble">Hi! I’m <b>Tesla</b>. Tap your picture!</div></div>';
  store.profiles.forEach(function (p) { h += '<button class="prow" style="background:' + p.color + '" data-act="pickp" data-id="' + p.id + '"><span class="av">' + p.av + '</span><span class="grow">' + esc(p.name) + '<small>' + (p.age ? 'age ' + p.age + ' · ' : '') + '⭐ ' + stars(p) + ' · ' + Object.keys(p.done).length + ' levels</small></span><span class="go">▶</span></button>'; });
  h += '<button class="btn soft" data-act="newp">+ Add a player</button><p class="small center">For grown-ups: no ads, no shop, no internet. Turn the sound on! 🔊</p></div>';
  setPage(h);
@@ -1702,8 +1740,13 @@ function levels(c) {
  var cur = $('.tile.cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
 }
 function stickerBook() {
- var p = P(), n = stickers(p), s = stars(p);
- modal('<button class="rbtn close" data-act="close">✕</button><h2>📒 ' + esc(p.name) + '’s stickers</h2><p class="center">Every 5 ⭐ gives a new sticker! (' + s + ' ⭐)</p><div class="stickers">' + STICK.map(function (e, i) { return '<span class="' + (i < n ? 'got' : '') + '">' + (i < n ? e : '?') + '</span>'; }).join('') + '</div>', true);
+ var p = P(), n = stickers(p), s = stars(p), per = 20, h = '<button class="rbtn close" data-act="close">✕</button><h2>📒 ' + esc(p.name) + '’s stickers</h2>';
+ h += '<p class="center stprog"><b>' + n + ' / ' + STICK.length + ' stickers</b> · ' + s + ' ⭐' + (n < STICK.length ? '<br><span class="small">' + (nextStickerStars(n) - s) + ' more ⭐ for the next sticker!</span>' : '<br><span class="small">You collected every sticker! 🎉</span>') + '</p>';
+ for (var pg = 0; pg < Math.ceil(STICK.length / per); pg++) {
+  var a = pg * per, b = Math.min(STICK.length, a + per), got = Math.max(0, Math.min(b, n) - a), info = STPAGES[pg] || ['📒', 'Page ' + (pg + 1)];
+  h += '<div class="stpage"><div class="stpt">' + info[0] + ' Page ' + (pg + 1) + ' · ' + info[1] + ' <span>' + got + ' / ' + (b - a) + '</span></div><div class="stickers">' + STICK.slice(a, b).map(function (e, i) { return '<span class="' + (a + i < n ? 'got' : '') + '">' + (a + i < n ? e : '?') + '</span>'; }).join('') + '</div></div>';
+ }
+ modal(h, true);
 }
 /* ---------- play ---------- */
 function startLevel(c, i) { G = { cat: c, idx: i, q: BY[c][i] }; play(); }
@@ -1846,6 +1889,7 @@ function correct() {
  if (G.solved) return; G.solved = true; var p = P(), q = G.q, before = stickers(p);
  var s = (G.hints === 0 && G.wrong === 0 && G.peeks === 0) ? 3 : (G.hints + G.wrong + G.peeks <= 2 ? 2 : 1);
  var prev = p.done[q.id]; if (!prev || prev.stars < s) p.done[q.id] = { stars: s, t: Date.now() }; save(); progressUpdate();
+ try { reportUsageProgress(usageSummary(p, q)); } catch (e) { }
  var tk = document.createElement('div'); tk.className = 'tick'; tk.innerHTML = '<svg viewBox="0 0 100 100"><path d="M15 55 L40 80 L88 22" fill="none" stroke="#5cc58a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>'; $('#qbody').appendChild(tk);
  SFX.correct(); confetti(); var cz = isZ() ? pick(CHEER_Z) : null, ch = cz ? cz[0] : pick(CHEER); speak([ch]);
  var gq = G, newSt = stickers(p) > before;
@@ -1923,13 +1967,16 @@ function checkPairsDone() { if (G.matched.length === G.deck.length) setTimeout(c
 function modal(h, closable) { closeModal(); var m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div class="card">' + h + '</div>'; if (closable) m.addEventListener('click', function (e) { if (e.target === m) closeModal(); }); page.appendChild(m); }
 function closeModal() { clearGate(); var m = page.querySelector('#modal'); if (m) m.remove(); }
 function settings() {
- var s = S(), p = P(), vg = getVG(), zhUI = isZ() || lvCat === 'chi';
+ var s = S(), p = P() || { name: '', set: {} }, vg = getVG(), zhUI = isZ() || lvCat === 'chi';
  var row = function (k, ic, label) { return '<button class="srow' + (s[k] ? ' on' : '') + '" data-act="tog" data-k="' + k + '"><span>' + ic + '</span>' + label + '<b>' + (s[k] ? 'ON' : 'OFF') + '</b></button>'; };
  var vrow = '<div class="vrow"><span class="vlbl">' + (zhUI ? '声音：' : 'Voice:') + '</span><div class="vseg"><button class="vbtn' + (vg === 'f' ? ' on' : '') + '" data-act="setvg" data-g="f">👩 ' + (zhUI ? '女声' : 'Female') + '</button><button class="vbtn' + (vg === 'm' ? ' on' : '') + '" data-act="setvg" data-g="m">👨 ' + (zhUI ? '男声' : 'Male') + '</button></div></div>';
  var vs = (vg === 'm' ? 'Clear English: Ryan (en-GB) · Mandarin: Yunxi (zh-CN)' : 'Clear English: Sonia (en-GB) · Mandarin: Xiaoxiao (zh-CN)') + ' (automatic offline fallback).';
- modal('<button class="rbtn close" data-act="close">✕</button><h2>Grown-ups</h2>' + row('voice', '🗣️', 'Read aloud') + vrow + row('slow', '🐢', 'Slower voice') + row('sfx', '🔔', 'Sound effects') + row('unlockAll', '🔓', 'Unlock all levels') +
-  '<p class="small">' + esc(vs) + '</p><div class="row2"><button class="btn soft" data-act="codes">💾 Save code / Load code</button><button class="btn soft" data-act="players">👥 Switch player</button><button class="btn soft" data-act="resetp">↺ Reset ' + esc(p.name) + '</button>' + (store.profiles.length > 1 ? '<button class="btn soft" data-act="delp">🗑 Remove ' + esc(p.name) + '</button>' : '') + '</div><p class="small center">' + (storeOK ? 'Progress saves automatically on this device (every finished level). ' : '⚠ This browser is blocking saving, so progress will be lost when the page closes. Use Save code. ') + 'No ads, no purchases.</p>', true);
+ showSettings('<button class="rbtn close" data-act="closeset">✕</button><h2>Grown-ups</h2>' + row('voice', '🗣️', 'Read aloud') + vrow + row('slow', '🐢', 'Slower voice') + row('sfx', '🔔', 'Sound effects') + row('unlockAll', '🔓', 'Unlock all levels') +
+  '<p class="small">' + esc(vs) + '</p><div class="row2"><button class="btn soft" data-act="codes">💾 Save code / Load code</button><button class="btn soft" data-act="players">👥 Switch player</button>' + (P() ? '<button class="btn soft" data-act="resetp">↺ Reset ' + esc(p.name) + '</button>' : '') + (P() && store.profiles.length > 1 ? '<button class="btn soft" data-act="delp">🗑 Remove ' + esc(p.name) + '</button>' : '') + '</div><p class="small center">' + (storeOK ? 'Progress saves automatically on this device (every finished level). ' : '⚠ This browser is blocking saving, so progress will be lost when the page closes. Use Save code. ') + 'No ads, no purchases.</p>');
 }
+/* 20 Dec 2026: settings open as an overlay on top of whatever is showing (question, result card, sticker book) and close back to exactly the same screen. */
+function showSettings(h) { closeSettings(); var m = document.createElement('div'); m.className = 'modal setmodal'; m.id = 'setmodal'; m.innerHTML = '<div class="card">' + h + '</div>'; m.addEventListener('click', function (e) { if (e.target === m) closeSettings(); }); page.appendChild(m); }
+function closeSettings() { var m = page.querySelector('#setmodal'); if (m) m.remove(); }
 function confetti() {
  var c = document.createElement('canvas'); c.className = 'confetti'; var r = page.getBoundingClientRect(); c.width = r.width; c.height = r.height; page.appendChild(c); var x = c.getContext('2d'); if (!x) return; var ps = [], cols = ['#ffb3c6', '#ffe28a', '#a8e6cf', '#b5d8f7', '#d4c1ec', '#ffd3b6'];
  for (var i = 0; i < 70; i++) ps.push({ x: r.width / 2, y: r.height * 0.4, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 11 - 3, c: cols[i % 6], s: 7 + Math.random() * 6 });
@@ -1960,16 +2007,16 @@ function codesModal() {
 }
 /* ---------- actions ---------- */
 var A = {
- close: function () { closeModal(); }, codes: codesModal,
+ close: function () { closeModal(); }, closeset: function () { closeSettings(); }, codes: function () { closeSettings(); codesModal(); },
  copycode: function () { var t = $('#codeout'); t.focus(); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { } if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(t.value); ok = true; } catch (e) { } } $('#codemsg').textContent = ok ? 'Copied!' : 'Press and hold the code, then choose Copy.'; },
  loadcode: function () { $('#codemsg').textContent = importCode($('#codein').value); }, settings: settings, stickers: stickerBook,
- home: function () { closeModal(); stopSpeak(); home(); }, players: function () { closeModal(); profiles(); },
+ home: function () { closeSettings(); closeModal(); stopSpeak(); home(); }, players: function () { closeSettings(); closeModal(); profiles(); },
  pickp: function (el) { store.cur = el.dataset.id; save(); home(); sayHome(); }, sayhome: sayHome,
  newp: newPlayer, pav: function (el) { draft.av = el.dataset.a; var n = $('#pname').value; drawNew(); $('#pname').value = n; }, pcol: function (el) { draft.col = el.dataset.c; var n = $('#pname').value; drawNew(); $('#pname').value = n; },
  createp: function () { var n = ($('#pname').value || '').trim(); if (!n) { $('#pname').focus(); return; } var p = mk(n, null, draft.av, draft.col); store.profiles.push(p); store.cur = p.id; save(); closeModal(); SFX.fanfare(); home(); sayHome(); },
  resetp: function () { if (!confirm('Reset all progress for ' + P().name + '?')) return; P().done = {}; save(); closeModal(); home(); },
  delp: function () { if (!confirm('Remove ' + P().name + '?')) return; store.profiles = store.profiles.filter(function (x) { return x.id !== store.cur; }); store.cur = null; save(); closeModal(); profiles(); },
- tog: function (el) { var k = el.dataset.k; P().set[k] = !P().set[k]; save(); if (k === 'voice' && !P().set.voice) stopSpeak(); settings(); },
+ tog: function (el) { var k = el.dataset.k; if (!P()) return; P().set[k] = !P().set[k]; save(); if (k === 'voice' && !P().set.voice) stopSpeak(); settings(); },
  setvg: function (el) { var g = el.dataset.g === 'm' ? 'm' : 'f'; if (P()) { P().set.voiceGender = g; save(); } wr('brainGames.voiceGender', g); voices(); settings(); playPreview(isZ() || lvCat === 'chi'); },
  cat: function (el) { levels(el.dataset.c); },
  levelsbtn: function () { closeModal(); levels(G ? G.cat : lvCat); },

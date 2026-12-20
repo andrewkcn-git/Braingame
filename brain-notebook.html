@@ -257,6 +257,17 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 .nextcue{position:absolute;font-size:16px;color:#7a664c;background:#fff8e6;border:2px dashed #d4b483;border-radius:18px;padding:6px 14px;transition:opacity .2s ease;pointer-events:none}
 .nextcue.gone{opacity:0;visibility:hidden}
 
+/* 20 Dec 2026: sticker book + settings overlay */
+.setmodal{z-index:80}
+.stkbtn{width:100%;margin-top:10px;font-size:17px}
+.stprog{margin:0 0 8px}
+.stpage{border:2px dashed #999;border-radius:14px;padding:8px;margin:0 0 10px;background:#fffdf3}
+.stpt{font-weight:700;font-size:16px;margin:2px 4px 8px;display:flex;justify-content:space-between;gap:6px}
+.stpt .stc{color:#8a6d3b}
+.bstickers{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.bstickers span{aspect-ratio:1;border-radius:50%;background:#eee8dc;display:flex;align-items:center;justify-content:center;font-size:28px;color:#bdb3a3;font-weight:700}
+.bstickers .got{background:#fff1b8;border:2px solid #f0c64a}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
@@ -267,7 +278,7 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 </head><body><div id="app"><div class="page" id="page"></div></div>
-<script>/* Brain Notebook — shared puzzle logic (used by the game and by verify.js) */
+<script src="./tracker-config.js"></script><script>/* Brain Notebook — shared puzzle logic (used by the game and by verify.js) */
 (function (root) {
   var L = {};
   L.rng = function (seed) {
@@ -2635,7 +2646,7 @@ BN_ENH.apply();
       o.mem.after = after; o.mem.ans = ch; o.mem.q2 = c[0] === 'swap' ? 'One picture MOVED to a new square. Tap where it is now.' : 'One picture CHANGED. Tap it.'; }
     o.q = 'Memory round! Study the grid. It hides after ' + c[3] + ' seconds (or tap “hide it” when you are ready).';
     o.h = ['Don’t try to remember everything at once. Split the grid into rows.', 'Make a story: “' + (cells.filter(Boolean)[0] || '') + ' sits in the top row, next to …”. Stories stick better than lists.', 'Say the positions out loud: “corner, middle, edge”. Then tap “Look again” if you need it (it counts as one try).'];
-    o.m = ['Memory tip: <b>chunk</b> the grid. Remember one row at a time, or remember the SHAPE the pictures make.', 'Answer: ' + (c[0] === 'count' ? o.mem.opts[0] : 'row ' + (Math.floor(o.mem.ans / cols) + 1) + ', column ' + (o.mem.ans % cols + 1)) + '.', 'Memory gets better with practice: this is a skill, not a gift.'];
+    o.m = ['Memory tip: <b>chunk</b> the grid. Remember one row at a time, or remember the SHAPE the pictures make.', 'Answer: ' + (c[0] === 'count' ? o.mem.opts[0] : 'row ' + (Math.floor(o.mem.ans / cols) + 1) + ', column ' + (o.mem.ans % cols + 1)) + '.'];;
     X.add(B, st, 'memory', o, 1 + i * 0.01);
   });
   /* ---- 3D / spatial ---- */
@@ -3656,7 +3667,7 @@ BN_ENH.apply();
     else { var after = c[1].slice(); after[c[3]] = '🍉'; o.mem.after = after; o.mem.q2 = 'One picture CHANGED. Tap it.'; }
     o.q = 'Memory round! Study the grid. It hides after 15 seconds (or tap “hide it” when you are ready).';
     o.h = ['Say the pictures out loud: “top row: …”.', 'Remember them as a little story.', 'You can tap “Look again” (it counts as one try).'];
-    o.m = ['Answer: row ' + (Math.floor(c[3] / 3) + 1) + ', column ' + (c[3] % 3 + 1) + '.', 'Memory gets better with practice.'];
+    o.m = ['Answer: row ' + (Math.floor(c[3] / 3) + 1) + ', column ' + (c[3] % 3 + 1) + '.'];;
     X.add(B, c[0], 'memory', o, 0.2 + i * 0.01);
   });
   [['P1', 4, 4, 201], ['P1', 4, 4, 203], ['P2', 5, 5, 202]].forEach(function (z, i) {
@@ -4893,19 +4904,57 @@ function mascot(mood, color) {
  return '<img class="mascotpic" src="' + (mood === 'sm' ? EDISON_ICON : EDISON_BADGE) + '" alt="Edison" draggable="false">';
 }
 var TICK = '<svg viewBox="0 0 100 100"><path d="M15 55 L40 80 L88 22" fill="none" stroke="#1f9d4a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Usage tracker (20 Dec 2026): optional, offline-safe. Sends a small progress summary to the Google Sheet web app set in tracker-config.js. Does nothing when no URL is set. */
+function trackerDeviceId() {
+ var id = null; try { id = localStorage.getItem('brainGames.deviceId'); } catch (e) { }
+ if (!id || !/^dev_[a-z0-9]{8}$/.test(id)) {
+  var abc = 'abcdefghijklmnopqrstuvwxyz0123456789', s = '';
+  for (var i = 0; i < 8; i++) s += abc.charAt(Math.floor(Math.random() * abc.length));
+  id = 'dev_' + s; try { localStorage.setItem('brainGames.deviceId', id); } catch (e) { }
+ }
+ return id;
+}
+function reportUsageProgress(payload) {
+ try {
+  var url = (window.BRAINGAME_TRACKER_URL || '').trim(); if (!url || typeof fetch !== 'function') return;
+  payload.deviceId = trackerDeviceId(); payload.timestamp = new Date().toISOString();
+  fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), keepalive: true }).catch(function () { });
+ } catch (e) { }
+}
+function usageSummary(p, q) {
+ var nm = function (id) { var c = CATS.filter(function (x) { return x.id === id; })[0]; return c ? c.name : id; };
+ var subs = CATS.filter(function (c) { return BY[c.id].some(function (x) { return p.done[x.id]; }); }).map(function (c) { return c.name; });
+ var n = BY[q.cat].indexOf(q) + 1;
+ return { playerName: p.name, game: 'Brain Game', levelsCompleted: QS.filter(function (x) { return p.done[x.id]; }).length, stars: starsTotal(p), stickers: bstickers(p), lastSubject: nm(q.cat), subjectsPlayed: subs.join(', '), lastLevel: nm(q.cat) + ' ' + n + ' (' + q.id + ')' };
+}
 /* ---------- rendering ---------- */
 var page;
 function $(s) { return page.querySelector(s); }
 function bulbs() { var p = P(); return p ? p.bulbs : 0; }
+/* 20 Dec 2026: sticker book for Brain Notebook — 120 stickers in 6 themed pages of 20, 1 sticker per 30 ⭐, so new stickers keep coming across all 1197 levels. Earned from stars already saved (no new saved data, brainNotebook.v1 unchanged). */
+var BSTICK = [], BPAGES = [['🦄', 'Animal friends', '🐶🐱🐰🐻🐹🐭🐮🐷🐵🐔🦉🦇🐊🦈🐳🦭🐡🐢🦎🐍'], ['🍎', 'Yummy treats', '🍎🍌🍇🍊🍉🍓🍒🍑🍍🥝🥕🌽🥦🍅🥔🍞🧀🍩🍪🍫'], ['⚽', 'Games & sports', '⚽🏀🏈🎾🏐🎱🏓🏸🥊🏆🥇🎯🎲🎮🧩🪁🎨🎸🎹🎺'], ['🚀', 'Things that go', '🚗🚕🚌🚓🚑🚒🚜🚲🛵🚂✈️🚀🛸🚁⛵🚢⚓🚦🗺️🌍'], ['🌿', 'Nature & weather', '🌵🌴🌳🌲🍀🍁🌸🌺🌻🌷🌹💐🌞🌙⭐🌈☀️❄️⛄🌊🔥'], ['💎', 'Stars & treasures', '💎👑🎀🧸🪐🍄🔔🎁🏅💖🧃🔮🪄🎩📚🔑💡🧠🎵']];
+BPAGES.forEach(function (pg) { Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(pg[2]), function (x) { return x.segment; }).forEach(function (e) { if (BSTICK.length < 120 && BSTICK.indexOf(e) < 0) BSTICK.push(e); }); });
+var STARS_PER_STICKER = 30;
+function bstickers(p) { return p ? Math.min(BSTICK.length, Math.floor(starsTotal(p) / STARS_PER_STICKER)) : 0; }
+function stickerBook() {
+ var p = P(); if (!p) return; var st = starsTotal(p), n = bstickers(p), per = 20;
+ var h = '<button class="rbtn grey close" data-act="close">✕</button><h2>📒 ' + esc(p.name) + '’S STICKERS</h2>';
+ h += '<p class="center stprog"><b>' + n + ' / ' + BSTICK.length + ' stickers</b> · ' + st + ' ⭐' + (n < BSTICK.length ? '<br><span class="small">Every ' + STARS_PER_STICKER + ' ⭐ gives a new sticker · ' + ((n + 1) * STARS_PER_STICKER - st) + ' more ⭐ for the next one!</span>' : '<br><span class="small">You collected every sticker! 🎉</span>') + '</p>';
+ for (var g = 0; g < BPAGES.length; g++) {
+  var a = g * per, b = Math.min(BSTICK.length, a + per), got = Math.max(0, Math.min(b, n) - a);
+  h += '<div class="stpage"><div class="stpt"><span>' + BPAGES[g][0] + ' Page ' + (g + 1) + ' · ' + BPAGES[g][1] + '</span><span class="stc">' + got + ' / ' + (b - a) + '</span></div><div class="bstickers">' + BSTICK.slice(a, b).map(function (e, i) { return '<span class="' + (a + i < n ? 'got' : '') + '">' + (a + i < n ? e : '?') + '</span>'; }).join('') + '</div></div>';
+ }
+ modal(h, true);
+}
 var SWITCH = '<a class="rbtn switchg" href="./index.html" aria-label="Switch game" title="All Games">🏠</a>'; /* 20 Dec 2026: 1-tap back to the All Games picker (index.html) */
 function header(mid, back) {
- return '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings" aria-label="settings">⚙</button>' + (back ? '<button class="rbtn grey" data-act="' + back + '" aria-label="menu">•••</button>' : '') + '<div class="lvl">' + mid + '</div><div class="pill" id="bulbs">' + bulbs() + ' 💡</div></div><div class="redline"></div>';
+ return '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings" aria-label="settings">⚙️</button>' + (back ? '<button class="rbtn grey" data-act="' + back + '" aria-label="menu">•••</button>' : '') + '<div class="lvl">' + mid + '</div><div class="pill" id="bulbs">' + bulbs() + ' 💡</div></div><div class="redline"></div>';
 }
 var nextTmr = null;
 function clearNextDelay() { if (nextTmr) { clearTimeout(nextTmr); nextTmr = null; } if (G) G.nextLock = false; }
 function setPage(html) { clearNextDelay(); motionStop(); page.innerHTML = html; document.body.classList.remove('lchi'); }
 function profileScreen() {
- var h = '<div class="hdr">' + SWITCH + '<div class="lvl">' + t('players') + '</div><span class="rbtn ghost" aria-hidden="true"></span></div><div class="redline"></div><div class="body"><div class="mrow">' + mascot('happy') + '<div class="bubble">Hi! I’m <b>Edison</b>. Pick your name so I can save your progress! 💾</div></div>';
+ var h = '<div class="hdr">' + SWITCH + '<div class="lvl">' + t('players') + '</div><button class="rbtn yellow" data-act="settings" aria-label="settings">⚙️</button></div><div class="redline"></div><div class="body"><div class="mrow">' + mascot('happy') + '<div class="bubble">Hi! I’m <b>Edison</b>. Pick your name so I can save your progress! 💾</div></div>';
  store.profiles.forEach(function (p) { var n = Object.keys(p.done).length; h += '<button class="prow' + (p.id === store.cur ? ' on' : '') + '" data-act="pickp" data-id="' + p.id + '">' + mascot('sm', p.color) + '<div class="grow">' + esc(p.name) + '<small>⭐ ' + starsTotal(p) + ' · ' + n + ' levels · ' + p.bulbs + ' 💡</small></div><span>▶</span></button>'; });
  h += '<button class="btn green" style="width:100%;margin-top:8px" data-act="newp">' + t('newp') + '</button><button class="btn grey" style="width:100%;margin-top:8px;font-size:16px" data-act="savecode">💾 Save code / Load code</button></div>';
  setPage(h);
@@ -4926,11 +4975,11 @@ function createProfile(name) {
 function home() {
  var p = P(); if (!p) return profileScreen();
  var greet = pickOne(['Ready to grow your brain, ' + esc(p.name) + '? 🧠', 'Hi ' + esc(p.name) + '! Mistakes are how brains get stronger 💪', 'Pick a notebook, ' + esc(p.name) + '. I’ll bring the hints 💡']);
- var h = '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings">⚙</button><button class="pill" style="font-family:Clear,Hand;display:flex;align-items:center;gap:4px" data-act="players"><span style="width:26px;height:26px;display:inline-block">' + mascot('sm', p.color) + '</span>' + esc(p.name) + '</button><div class="lvl"></div><div class="pill" id="bulbs">' + p.bulbs + ' 💡</div></div><div class="redline"></div><div class="body">';
+ var h = '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings">⚙️</button><button class="pill" style="font-family:Clear,Hand;display:flex;align-items:center;gap:4px" data-act="players"><span style="width:26px;height:26px;display:inline-block">' + mascot('sm', p.color) + '</span>' + esc(p.name) + '</button><div class="lvl"></div><div class="pill" id="bulbs">' + p.bulbs + ' 💡</div></div><div class="redline"></div><div class="body">';
  h += '<div class="home-title">BRAIN NOTEBOOK</div><div class="mrow">' + mascot('happy', p.color) + '<div class="bubble">' + greet + '</div></div>';
  h += '<div class="cats">';
  CATS.forEach(function (c) { var l = BY[c.id], n = l.filter(function (q) { return p.done[q.id]; }).length, sc = catStars(p, c.id); h += '<button class="cat" style="background:' + c.color + '" data-act="cat" data-c="' + c.id + '"><span class="ic">' + c.icon + '</span><span class="nm">' + (S().lang === 'zh' ? c.zh : c.name) + '</span><span class="pc">' + n + ' / ' + l.length + ' · ' + catRange(c.id) + '</span><span class="sc">⭐ ' + sc + ' / ' + l.length * 3 + '</span><span class="bar"><i style="width:' + (100 * n / l.length) + '%"></i></span></button>'; });
- h += '</div><p class="small center">No ads. No shop. Just brains. 🧠<br>⭐ ' + starsTotal(p) + ' / ' + QS.length * 3 + ' stars</p></div>';
+ h += '</div><button class="btn blue stkbtn" data-act="stickers">📒 My sticker book · ' + bstickers(p) + ' / ' + BSTICK.length + ' stickers</button><p class="small center">No ads. No shop. Just brains. 🧠<br>⭐ ' + starsTotal(p) + ' / ' + QS.length * 3 + ' stars</p></div>';
  setPage(h);
 }
 function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -5147,6 +5196,7 @@ function correct() {
  p.done[q.id] = { stars: best, t: Date.now() }; delete p.att[q.id];
  progressUpdate();
  var total = rw.reduce(function (a, b) { return a + b[1]; }, 0); p.bulbs += total; save();
+ try { reportUsageProgress(usageSummary(p, q)); } catch (e) { }
  var st = $('#qbody'); var tk = document.createElement('div'); tk.className = 'tick'; tk.innerHTML = TICK; st.appendChild(tk);
  SFX.correct(); confetti();
  if (G.q.type === 'gears') { $('#stage').innerHTML = gearsSvg(true); }
@@ -5225,14 +5275,15 @@ function doReveal() {
  G.solved = true; G.revealed = true;
  if (!p.done[G.q.id]) p.done[G.q.id] = { stars: 0, revealed: true, t: Date.now() }; delete p.att[G.q.id];
  progressUpdate();
- save(); closeModal(); result(0, [], 0, true);
+ save();
+ try { reportUsageProgress(usageSummary(p, G.q)); } catch (e) { } closeModal(); result(0, [], 0, true);
 }
 /* ---------- modal / settings ---------- */
 function modal(html, closable) { closeModal(); var m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div class="card">' + html + '</div>'; if (closable) m.addEventListener('click', function (e) { if (e.target === m) closeModal(); }); page.appendChild(m); }
 function closeModal() { clearNextDelay(); var m = page.querySelector('#modal'); if (m) m.remove(); }
 function settingsModal() {
- var s = S(), p = P();
- var h = '<button class="rbtn grey close" data-act="close">✕</button><h2>' + t('settings') + '</h2><div class="sbtns">' + [['sound', '🔊', 'orange'], ['music', '🎵', 'blue'], ['vibe', '📳', 'purple'], ['tts', '🗣️', 'green']].map(function (b) { return '<button class="sb' + (s[b[0]] ? '' : ' off') + '" data-act="tog" data-k="' + b[0] + '"><span class="rbtn ' + b[2] + '">' + b[1] + '</span>' + t(b[0]) + '</button>'; }).join('') + '</div>';
+ var s = S(), p = P(); 
+ var h = '<button class="rbtn grey close" data-act="closeset">✕</button><h2>' + t('settings') + '</h2><div class="sbtns">' + [['sound', '🔊', 'orange'], ['music', '🎵', 'blue'], ['vibe', '📳', 'purple'], ['tts', '🗣️', 'green']].map(function (b) { return '<button class="sb' + (s[b[0]] ? '' : ' off') + '" data-act="tog" data-k="' + b[0] + '"><span class="rbtn ' + b[2] + '">' + b[1] + '</span>' + t(b[0]) + '</button>'; }).join('') + '</div>';
  var vg = getVG(), zhUI = s.lang === 'zh';
  h += '<div class="vrow"><span class="vlbl">' + (zhUI ? '声音：' : 'Voice:') + '</span><div class="vseg"><button class="vbtn' + (vg === 'f' ? ' on' : '') + '" data-act="setvg" data-g="f">👩 ' + (zhUI ? '女声' : 'Female') + '</button><button class="vbtn' + (vg === 'm' ? ' on' : '') + '" data-act="setvg" data-g="m">👨 ' + (zhUI ? '男声' : 'Male') + '</button></div></div>';
  h += '<label>' + t('lang') + '<select id="langsel" data-act="lang"><option value="en"' + (s.lang === 'en' ? ' selected' : '') + '>English</option><option value="zh"' + (s.lang === 'zh' ? ' selected' : '') + '>中文</option></select></label>';
@@ -5240,10 +5291,13 @@ function settingsModal() {
  if (p) { h += '<label class="prow" style="font-size:17px"><input type="checkbox" id="unl" ' + (s.unlockAll ? 'checked' : '') + ' style="width:24px;height:24px"> ' + t('unlock') + '</label><div class="row2"><button class="btn green" data-act="players">👥 ' + t('switchp') + '</button><button class="btn grey" data-act="rename">✏️ Rename</button><button class="btn red" data-act="resetp">' + t('reset') + '</button></div>'; }
  h += '<div class="row2"><button class="btn blue" data-act="savecode">💾 Save code / Load code</button></div>';
  h += '<p class="small center">' + (storageOK ? 'Progress saves automatically on this device (in this browser). Use a Save code to move it to another browser or a new copy of the game.' : '⚠️ This browser is blocking storage (private mode?), so progress will NOT be kept. Use a Save code before closing!') + ' No ads, no purchases, no internet needed.</p>';
- modal(h, true);
- var ls = page.querySelector('#langsel'); ls.addEventListener('change', function () { if (P()) { P().settings.lang = ls.value; save(); } refresh(); settingsModal(); });
- var u = page.querySelector('#unl'); if (u) u.addEventListener('change', function () { P().settings.unlockAll = u.checked; save(); refresh(); settingsModal(); });
+ showSettings(h);
+ var ls = page.querySelector('#setmodal #langsel'); ls.addEventListener('change', function () { if (P()) { P().settings.lang = ls.value; save(); } refresh(); settingsModal(); });
+ var u = page.querySelector('#setmodal #unl'); if (u) u.addEventListener('change', function () { P().settings.unlockAll = u.checked; save(); refresh(); settingsModal(); });
 }
+/* 20 Dec 2026: settings open as an overlay above whatever is showing (question, result card, sticker book) and close back to exactly the same screen. */
+function showSettings(h) { closeSettings(); var m = document.createElement('div'); m.className = 'modal setmodal'; m.id = 'setmodal'; m.innerHTML = '<div class="card">' + h + '</div>'; m.addEventListener('click', function (e) { if (e.target === m) closeSettings(); }); page.appendChild(m); }
+function closeSettings() { var m = page.querySelector('#setmodal'); if (m) m.remove(); }
 function refresh() { if (G && page.querySelector('#stage') && !G.solved) { var pb = $('#bulbs'); if (pb) pb.textContent = bulbs() + ' 💡'; return; } if (page.querySelector('.tiles')) levels(lvState.cat, lvState.pg); else if (page.querySelector('.cats')) home(); }
 function menuModal() { modal('<button class="rbtn grey close" data-act="close">✕</button><h2>MENU</h2><div class="row2" style="flex-direction:column"><button class="btn orange" data-act="home">🏠 ' + t('home') + '</button><button class="btn green" data-act="levelsbtn">▦ ' + t('levels') + '</button><button class="btn blue" data-act="players">👥 ' + t('switchp') + '</button></div>', true); }
 function confetti() {
@@ -5353,9 +5407,9 @@ function speak() {
 
 /* ---------- actions ---------- */
 var A = {
- settings: settingsModal, close: closeModal, menu: menuModal,
- home: function () { stopSpeak(); closeModal(); G = null; home(); },
- players: function () { closeModal(); G = null; profileScreen(); },
+ settings: settingsModal, close: closeModal, closeset: function () { closeSettings(); }, stickers: stickerBook, menu: menuModal,
+ home: function () { stopSpeak(); closeSettings(); closeModal(); G = null; home(); },
+ players: function () { closeSettings(); closeModal(); G = null; profileScreen(); },
  pickp: function (el) { store.cur = el.dataset.id; save(); musicSync(); home(); },
  newp: function () { newPlayerModal(false); },
  rename: function () { newPlayerModal(true); },
@@ -5395,7 +5449,7 @@ var A = {
  sw: function (el) { if (G.solved) return; var k = el.dataset.s; G.sw[k] = !G.sw[k]; SFX.click(); $('#circ').innerHTML = circuitSvg(); },
  mv: function (el) { var d = el.dataset.d.split(','); move(+d[0], +d[1]); },
  hint: function () { hintModal(); },
- savecode: function () { var c = saveCode(); modal('<button class="rbtn grey close" data-act="close">✕</button><h2>💾 SAVE CODE</h2><p class="small">Copy this code and keep it (e.g. in Notes or WhatsApp). Paste it into any copy of Brain Notebook to bring all players’ progress back.</p><textarea id="scode" readonly style="width:100%;height:90px;font-size:12px">' + c + '</textarea><div class="row2"><button class="btn green" data-act="copycode">📋 Copy</button></div><p class="small">Load a code (this REPLACES the progress on this device):</p><textarea id="lcode" style="width:100%;height:70px;font-size:12px" placeholder="Paste a BN2-… code here"></textarea><div class="row2"><button class="btn orange" data-act="loadcode">📥 Load code</button></div>', true); },
+ savecode: function () { closeSettings(); var c = saveCode(); modal('<button class="rbtn grey close" data-act="close">✕</button><h2>💾 SAVE CODE</h2><p class="small">Copy this code and keep it (e.g. in Notes or WhatsApp). Paste it into any copy of Brain Notebook to bring all players’ progress back.</p><textarea id="scode" readonly style="width:100%;height:90px;font-size:12px">' + c + '</textarea><div class="row2"><button class="btn green" data-act="copycode">📋 Copy</button></div><p class="small">Load a code (this REPLACES the progress on this device):</p><textarea id="lcode" style="width:100%;height:70px;font-size:12px" placeholder="Paste a BN2-… code here"></textarea><div class="row2"><button class="btn orange" data-act="loadcode">📥 Load code</button></div>', true); },
  copycode: function () { var t = page.querySelector('#scode'); t.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(t.value); else document.execCommand('copy'); toast('Copied! Keep it somewhere safe.', 'happy'); } catch (e) { toast('Select the text and copy it by hand.', 'think'); } },
  loadcode: function () { var v = page.querySelector('#lcode').value; if (!v.trim()) return; try { var s = loadCode(v); if (!confirm('Replace the progress on this device with this code (' + s.profiles.length + ' player' + (s.profiles.length === 1 ? '' : 's') + ')?')) return; store = s; save(); closeModal(); G = null; toast('Progress loaded! 🎉', 'happy'); profileScreen(); } catch (e) { toast('That code doesn’t look right. Check you copied all of it.', 'think'); } },
  speak: function () { speak(); },
