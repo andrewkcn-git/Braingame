@@ -5280,7 +5280,7 @@ function spotPanel(items, tap) {
  return h + '</div>';
 }
 function spotRender() { var q = G.q, n = spotDiffs(q).length; $('#stage').innerHTML = '<div class="spl">左图（原图）</div>' + spotPanel(q.spot.L, false) + '<div class="spl">右图：点出 ' + n + ' 处不同 <b>' + G.found.length + ' / ' + n + '</b></div>' + spotPanel(q.spot.R, true); }
-/* read aloud: Chinese (华文) levels — Singapore MOE neural MP3s first (Xiaoxiao/Yunxi), speechSynthesis fallback. */
+/* read aloud: Chinese (华文) levels — neural MP3s first (Xiaoxiao/Yunxi), speechSynthesis fallback. */
 var curAudio = null;
 function audioHash(lang, text) {
  var s = lang + '|' + text, bytes = [];
