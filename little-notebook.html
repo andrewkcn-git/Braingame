@@ -262,6 +262,64 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe0c2;box-shadow:0 4px
 .stpt span{color:#b08a5a}
 .stpage .stickers span{font-size:28px}
 
+/* ===== GB-22 (22 Dec 2026): High-Frequency Word memory cards + Watch & Listen step counter ===== */
+.card2{container-type:inline-size}
+.deck.words .card2.up{background:#fff4dc;border-color:#f1d59a}
+.deck.words .card2.ok{background:#d7f5e3;border-color:#7fd1a3}
+.mw{display:block;font-family:ZFix,Fred,"Trebuchet MS",sans-serif;font-weight:600;color:#5a4636;white-space:nowrap;line-height:1.1;letter-spacing:.2px;font-size:min(34px,30cqw);max-width:100%}
+.mw.l5{font-size:min(30px,22cqw)}.mw.l6{font-size:min(28px,17.5cqw)}
+.scount{display:table;margin:4px auto 8px;background:#fff1c9;border:3px solid #e7cf95;border-radius:30px;padding:4px 18px;font-size:22px;font-weight:600;color:#6b5a50;white-space:nowrap}
+/* Compact memory decks on phones: 12/16/20/24 cards in 4 columns */
+@media (max-width:699px){
+ .deck.n12,.deck.n16,.deck.n20,.deck.n24{gap:7px}
+ .deck.n12 .card2,.deck.n16 .card2{aspect-ratio:auto;height:min(104px,13.5vh)}
+ .deck.n20 .card2{aspect-ratio:auto;height:min(84px,10.4vh)}
+ .deck.n24 .card2{aspect-ratio:auto;height:min(70px,8.5vh)}
+ .deck.n20 .card2 .back,.deck.n24 .card2 .back{font-size:26px}
+ .scount{font-size:18px;padding:3px 14px;margin:2px auto 6px}
+}
+/* Wide screens (tablets): wider grids so big decks use fewer rows */
+@media (min-width:700px){
+ .deck.n20{grid-template-columns:repeat(5,minmax(0,130px))}
+ .deck.n24{grid-template-columns:repeat(6,minmax(0,112px))}
+}
+/* Landscape tablets / short wide viewports (iPad landscape 1024x768, 1180x820): keep every layout inside one screen */
+@media (min-width:700px) and (max-height:920px){
+ #app{padding:6px 8px 6px;max-width:900px}
+ .hdr{padding:8px 14px 4px;min-height:56px}.rbtn{width:46px;height:46px;font-size:22px}.lvl{font-size:24px}.pill{padding:4px 12px;font-size:17px}
+ .body{padding:2px 14px 4px}.chip{font-size:14px;padding:2px 10px;margin-bottom:0}
+ .prompt{padding:5px 12px;margin:3px 0 6px;gap:10px;border-radius:20px}.say{width:52px;height:52px;font-size:26px}.ptext{font-size:23px;line-height:1.2}
+ .progrow{margin:2px 0 4px}.pinfo{font-size:12px;margin-bottom:2px}.ptrack{height:6px}.psub{font-size:11px}
+ .bbar{padding:3px 8px 5px}.rbtn.big{width:50px;height:50px;font-size:25px}.bb{font-size:13px;gap:1px}
+ .answer{padding:2px 12px 2px}
+ .opts{gap:10px;margin-top:4px}.opt{min-height:110px;padding:6px 6px;border-radius:22px}.opt .em{font-size:64px}.opt small{font-size:17px}
+ .opts.c1 .opt{min-height:72px}.opts.c1 .opt .em{font-size:52px}
+ .show{margin:0 0 4px}.show .em,.show .zbig{font-size:76px}.scene{padding:5px 10px}.scene .em{font-size:56px}
+ .mcard{width:96px;height:96px;font-size:58px;border-radius:22px}.memrow{gap:10px;margin:4px 0 8px}.mopt{font-size:52px}
+ .deck{gap:8px;margin:2px auto}
+ .deck .card2{aspect-ratio:auto;height:min(120px,17vh);font-size:52px;border-radius:18px}
+ .deck.n10 .card2,.deck.n12 .card2{height:min(118px,16.5vh)}
+ .deck.n16 .card2,.deck.n20 .card2,.deck.n24 .card2{height:min(92px,12vh)}
+ .deck.c4{grid-template-columns:repeat(4,minmax(0,130px))}
+ .deck.n20{grid-template-columns:repeat(5,minmax(0,124px))}
+ .deck.n24{grid-template-columns:repeat(6,minmax(0,112px))}
+ .simon{max-width:min(360px,44vh);gap:10px;margin:4px auto}.simon button{font-size:clamp(44px,7vh,64px);border-radius:24px}
+ .scount{position:relative;z-index:2;font-size:19px;padding:2px 16px;margin:0 auto 12px}
+ .btn{font-size:20px;padding:8px 20px;margin:4px}
+ .key{height:54px;font-size:30px;border-radius:18px}.inp{height:58px;font-size:38px}.numrow{margin-bottom:5px}.pad{gap:6px;max-width:460px}
+ .ltr{font-size:70px}.wd{font-size:44px}.num{font-size:52px}.zbig{font-size:56px}.sent{font-size:36px;padding:6px;margin:2px 0 6px}.lt{width:76px;height:86px;font-size:62px}
+ .eqn{font-size:42px}.grp{font-size:34px}.tf span{width:46px;height:46px;font-size:30px}.nline b{width:70px;height:70px;font-size:36px}.pat{font-size:42px}
+ .shp svg{width:110px;height:110px}.opt svg{width:84px;height:84px}
+ .hint{font-size:19px;padding:5px 10px;margin:0 0 6px}.hint .mascotpic{width:44px;height:44px}
+ svg.clk{width:min(150px,22vh);height:min(150px,22vh)}.ckwrap svg.clk{width:min(230px,34vh);height:min(230px,34vh)}
+ .zq{font-size:30px}.zpy{font-size:16px}
+}
+/* Tablet portrait (e.g. iPad 820x1180): 16/20-card decks use shorter cards so all rows fit */
+@media (min-width:700px) and (min-height:921px){
+ .deck.n16 .card2{aspect-ratio:auto;height:min(140px,12.5vh)}
+ .deck.n20 .card2{aspect-ratio:auto;height:min(132px,12vh)}
+}
+
 </style><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1660,6 +1718,40 @@ D.maths = { clockSvg: clockSvg, coin: coin, note: note, digHtml: digHtml, bands:
  D.qs = D.qs.filter(function (q) { return q.cat !== 'chi'; }).concat(out);
  D.zh = { count: out.length, fresh: NEW.length };
 })();
+</script><script>/* GB-22 (22 Dec 2026): Memory expansion. Appends 18 High-Frequency Word card-pair levels (mem-33..mem-50)
+   and 7 longer Watch & Listen levels (mem-51..mem-57) AFTER the existing mem-1..mem-32, which stay untouched,
+   so saved progress and save codes (stored by level id / position) are unchanged. */
+(function () {
+'use strict';
+var D = window.LN_DATA, n = 0;
+D.qs.forEach(function (q) { if (q.cat === 'mem') n = Math.max(n, q.n || 0); });
+var fresh = [];
+function add(stage, q) { n++; q.cat = 'mem'; q.n = n; q.id = 'mem-' + n; q.stage = stage; fresh.push(q); }
+var seed = 20261222; function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+function pick(list, k) { var a = list.slice(), out = []; while (out.length < k && a.length) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; }
+/* High-frequency / sight words: Singapore MOE STELLAR + Dolch Pre-Primer (K1), Primer (K2), Grade 1 (P1). */
+var K1 = ['the', 'and', 'a', 'to', 'in', 'is', 'you', 'it', 'he', 'she', 'we', 'me', 'my', 'can', 'see', 'look', 'go', 'up', 'big', 'little', 'red', 'blue', 'play', 'run', 'come', 'here', 'said', 'for', 'on', 'at', 'no', 'yes', 'one', 'two', 'am', 'do'];
+var K2 = ['this', 'that', 'they', 'with', 'have', 'are', 'was', 'all', 'out', 'what', 'so', 'like', 'make', 'jump', 'help', 'find', 'away', 'down', 'where', 'good', 'want', 'funny', 'yellow', 'three', 'four', 'five', 'there', 'went', 'into', 'must', 'soon', 'eat', 'get', 'now', 'came', 'saw', 'new', 'who', 'ride', 'pretty'];
+var P1 = ['because', 'could', 'would', 'should', 'their', 'about', 'after', 'again', 'always', 'around', 'before', 'every', 'first', 'friend', 'going', 'know', 'many', 'much', 'never', 'once', 'only', 'other', 'over', 'people', 'please', 'right', 'round', 'some', 'thank', 'them', 'then', 'think', 'under', 'very', 'walk', 'were', 'when', 'which', 'white', 'why', 'work', 'write', 'your', 'been', 'call', 'cold', 'does', 'fast', 'gave', 'green', 'made', 'pull', 'read', 'sleep', 'tell', 'upon', 'wash', 'wish'];
+/* [stage, pairs, word list, label] */
+[['K1', 4, K1, 'K1'], ['K1', 4, K1, 'K1'], ['K1', 6, K1, 'K1'], ['K1', 6, K1, 'K1'], ['K1', 8, K1, 'K1'], ['K1', 8, K1, 'K1'],
+ ['K2', 6, K2, 'K2'], ['K2', 6, K2, 'K2'], ['K2', 8, K2, 'K2'], ['K2', 8, K2, 'K2'], ['K2', 10, K2, 'K2'], ['K2', 10, K2, 'K2'],
+ ['P1', 8, P1, 'P1'], ['P1', 10, P1, 'P1'], ['P1', 10, P1, 'P1'], ['P1', 12, P1, 'P1'], ['P1', 12, P1, 'P1'], ['P1', 12, P1, 'P1']
+].forEach(function (r) {
+ var ws = pick(r[2], r[1]);
+ /* make sure the longest example word 'because' (7 letters) is on a 24-card P1 board, to exercise word fitting */
+ if (r[0] === 'P1' && r[1] === 12 && !fresh.some(function (q) { return q.pairs.some(function (x) { return x[0] === 'because'; }); }) && ws.indexOf('because') < 0) ws[ws.length - 1] = 'because';
+ add(r[0], { kind: 'pairs', words: true, hfw: r[3], pairs: ws.map(function (w) { return [w, w]; }),
+  say: ['Find the matching words! Tap two cards to turn them over. Listen to each word.'],
+  how: ['You found all ' + r[1] + ' word pairs: ' + ws.join(', ') + '!'] });
+});
+[[6, 'K2'], [7, 'K2'], [8, 'P1'], [9, 'P1'], [10, 'P1'], [11, 'P1'], [12, 'P1']].forEach(function (r) {
+ var s = []; for (var k = 0; k < r[0]; k++) { var v; do { v = Math.floor(rnd() * 4); } while (k && v === s[k - 1]); s.push(v); }
+ add(r[1], { kind: 'simon', seq: s, say: ['Watch and listen! Then tap the animals in the same order.'], how: ['The order was ' + s.map(function (v) { return ['dog', 'cat', 'frog', 'chick'][v]; }).join(', ') + '.'] });
+});
+D.qs = D.qs.concat(fresh);
+D.memory2 = { count: fresh.length };
+})();
 </script><script>(function () {
 'use strict';
 var D = window.LN_DATA, KEY = 'littleNotebook.v1', CATS = D.cats, QS = D.qs, BY = {};
@@ -1996,10 +2088,10 @@ function render() {
    var op = [q.items[q.missing]].concat(q.extra), oo = shuf(op.length, hash(q.id + 'o')); G.order = oo; h += '<div class="opts c3">' + oo.map(function (i) { return '<button class="opt" id="o' + i + '" data-act="mopt" data-i="' + i + '">' + op[i][0] + '</button>'; }).join('') + '</div>'; a = peekBtn(); }
  } else if (q.kind === 'pairs') {
   if (!G.deck) { G.deck = []; q.pairs.forEach(function (x, i) { G.deck.push(i, i); }); var o = shuf(G.deck.length, hash(q.id + Date.now())); G.deck = o.map(function (i) { return G.deck[i]; }); }
-  var n = G.deck.length, c = n <= 4 ? 2 : (n <= 6 ? 3 : (n <= 8 ? 4 : (n <= 10 ? 4 : 4)));
-  h += '<div class="deck c' + c + '">' + G.deck.map(function (v, i) { var up = G.flip.indexOf(i) >= 0 || G.matched.indexOf(i) >= 0 || G.peek; return '<button class="card2' + (up ? ' up' : '') + (G.matched.indexOf(i) >= 0 ? ' ok' : '') + '" data-act="flip" data-i="' + i + '">' + (up ? q.pairs[v][0] : '<span class="back">⭐</span>') + '</button>'; }).join('') + '</div>';
+  var n = G.deck.length, c = n <= 4 ? 2 : (n <= 6 ? 3 : 4);
+  h += '<div class="deck c' + c + ' n' + n + (q.words ? ' words' : '') + '">' + G.deck.map(function (v, i) { var up = G.flip.indexOf(i) >= 0 || G.matched.indexOf(i) >= 0 || G.peek, w = String(q.pairs[v][0]); return '<button class="card2' + (up ? ' up' : '') + (G.matched.indexOf(i) >= 0 ? ' ok' : '') + '" data-act="flip" data-i="' + i + '">' + (up ? (q.words ? '<span class="mw' + (w.length >= 6 ? ' l6' : w.length === 5 ? ' l5' : '') + '">' + esc(w) + '</span>' : w) : '<span class="back">⭐</span>') + '</button>'; }).join('') + '</div>';
  } else if (q.kind === 'simon') {
-  h += '<div class="simon">' + ['🐶', '🐱', '🐸', '🐥'].map(function (e, i) { return '<button class="pad' + i + '" id="s' + i + '" data-act="pad" data-i="' + i + '">' + e + '</button>'; }).join('') + '</div>';
+  h += '<div class="scount" id="scount" aria-live="polite">' + simonCountText() + '</div><div class="simon">' + ['🐶', '🐱', '🐸', '🐥'].map(function (e, i) { return '<button class="pad' + i + '" id="s' + i + '" data-act="pad" data-i="' + i + '">' + e + '</button>'; }).join('') + '</div>';
   a = '<div class="center"><button class="btn soft" data-act="watch">▶ Watch again</button></div>';
  }
  st.innerHTML = h; an.innerHTML = a;
@@ -2012,9 +2104,11 @@ function setClock() {
  return D2.clockSvg(q.h, v == null ? 0 : (v === 12 ? 0 : v * 5), { taps: taps, glow: G.ckglow, noM: v == null, hm: 30 });
 }
 function peekBtn() { return '<div class="center"><button class="btn soft" data-act="peek">👀 Peek again</button></div>'; }
+function simonCountText() { if (!G || !G.q || G.q.kind !== 'simon') return ''; var n = G.q.seq.length; return G.watching ? '👀 Watching ' + (G.watchAt || 0) + ' / ' + n : (G.solved ? '✅ ' : '👆 ') + 'Step ' + (G.sq ? G.sq.length : 0) + ' / ' + n; }
+function simonCount() { var el = $('#scount'); if (el) el.textContent = simonCountText(); }
 function playSeq(speed) {
- var q = G.q, gq = G, i = 0; G.busy = true; G.sq = [];
- (function step() { if (G !== gq) return; if (i >= q.seq.length) { G.busy = false; return; } var v = q.seq[i++], el = $('#s' + v); if (el) el.classList.add('lit'); SFX.pad(v); setTimeout(function () { if (el) el.classList.remove('lit'); setTimeout(step, 250 * speed); }, 600 * speed); })();
+ var q = G.q, gq = G, i = 0; G.busy = true; G.sq = []; G.watching = true; G.watchAt = 0; simonCount();
+ (function step() { if (G !== gq) return; if (i >= q.seq.length) { G.busy = false; G.watching = false; simonCount(); return; } var v = q.seq[i++], el = $('#s' + v); G.watchAt = i; simonCount(); if (el) el.classList.add('lit'); SFX.pad(v); setTimeout(function () { if (el) el.classList.remove('lit'); setTimeout(step, 250 * speed); }, 600 * speed); })();
 }
 /* ---------- hints ---------- */
 function useHint() {
@@ -2030,7 +2124,7 @@ function useHint() {
  else if (q.kind === 'num') { show([q.hint[Math.min(k, q.hint.length) - 1]], q.hintPy); if (k >= 2 && q.calc && q.calc.aid === 'hint' && !$('.frames')) { var c2 = q.calc; $('#stage').insertAdjacentHTML('afterbegin', c2.op === '+' ? frame(c2.a, '🔴', c2.b, '🟡') : frame(c2.a, '🔵', 0, '', c2.b)); } }
  else if (q.kind === 'mem') { if (k === 1) { peek(); return; } var miss = q.items.map(function (x, i) { return i; }).filter(function (i) { return G.found.indexOf(i) < 0; }); var t = k === 2 ? miss.slice(0, 1) : miss; t.forEach(function (i) { var e = $('#f' + i); if (e) e.classList.add('glow'); }); show(['Look for the glowing ' + (t.length > 1 ? 'ones.' : 'one.')]); }
  else if (q.kind === 'miss') { if (k === 1) { peek(); return; } if (k === 2) { removeWrongMiss(); show(['I took one away. Which one is left?']); } else { var e2 = $('#o0'); if (e2) e2.classList.add('glow'); show(['Look! This one is glowing.']); } }
- else if (q.kind === 'pairs') { if (k === 2) { autoPair(); show(['I found one pair for you!']); } else { G.peek = true; render(); show(['Look at all the cards! Remember where they are.']); var gq = G; setTimeout(function () { if (G === gq) { G.peek = false; render(); } }, 2000); } }
+ else if (q.kind === 'pairs') { if (k === 2) { autoPair(); show(['I found one pair for you!']); } else { G.peek = true; render(); show(['Look at all the cards! Remember where they are.']); var gq = G; setTimeout(function () { if (G === gq) { G.peek = false; render(); } }, q.words ? (G.deck.length >= 16 ? 3000 : 2500) : 2000); } }
  else if (q.kind === 'simon') { if (k === 1) { show(['Watch slowly…']); G.sq = []; playSeq(1.8); } else { var nx = q.seq[G.sq.length]; var e3 = $('#s' + nx); if (e3) e3.classList.add('glow'); show(['Tap the glowing one next.']); } }
  if (said) speak(said);
  var hl = $('#hl'); if (hl) hl.innerHTML = biLabel('Hint', '提示') + ' ' + Math.min(G.hints, 3) + '/3';
@@ -2196,9 +2290,14 @@ var A = {
  mtap: function (el) { var q = G.q, i = +el.dataset.i; if (G.solved || G.found.indexOf(i) >= 0) return; if (i < q.items.length) { G.found.push(i); el.classList.add('good'); SFX.tap(); speak([q.items[i][1]]); if (G.found.length === q.items.length) correct(); } else wrong(el, 'Hmm, that one wasn’t there. Try again!'); },
  mopt: function (el) { if (G.solved) return; if (+el.dataset.i === 0) { el.classList.add('good'); correct(); } else wrong(el, 'That one is still there. Look again!'); },
  flip: function (el) { var i = +el.dataset.i; if (G.solved || G.busy || G.peek || G.flip.indexOf(i) >= 0 || G.matched.indexOf(i) >= 0) return; SFX.flip(); G.flip.push(i); render();
-  if (G.flip.length === 2) { var a = G.flip[0], b = G.flip[1]; if (G.deck[a] === G.deck[b]) { G.matched.push(a, b); G.flip = []; SFX.tap(); speak([G.q.pairs[G.deck[a]][1] + '! A match!']); setTimeout(function () { render(); checkPairsDone(); }, 300); } else { G.busy = true; var gq = G; setTimeout(function () { if (G !== gq) return; G.flip = []; G.busy = false; render(); }, 1100); } } },
+  /* GB-22: word cards speak the word on every flip (speak() interrupts any previous clip, so rapid flips stay responsive). */
+  var wq = G.q, isWord = !!wq.words, fw = wq.pairs[G.deck[i]][1];
+  if (isWord) speak([fw]);
+  if (G.flip.length === 2) { var a = G.flip[0], b = G.flip[1]; if (G.deck[a] === G.deck[b]) { G.matched.push(a, b); G.flip = []; SFX.tap();
+    if (isWord) { var mg = speakGen + 1; speak([fw], function () { if (G && G.q === wq && speakGen === mg) speak([fw + '! A match!']); }); } else speak([fw + '! A match!']);
+    setTimeout(function () { render(); checkPairsDone(); }, 300); } else { G.busy = true; var gq = G; setTimeout(function () { if (G !== gq) return; G.flip = []; G.busy = false; render(); }, 1100); } } },
  watch: function () { if (G.busy || G.solved) return; playSeq(1); },
- pad: function (el) { var q = G.q, i = +el.dataset.i; if (G.solved || G.busy) return; SFX.pad(i); el.classList.add('lit'); setTimeout(function () { el.classList.remove('lit'); }, 300); Array.prototype.forEach.call(page.querySelectorAll('.simon .glow'), function (e) { e.classList.remove('glow'); });
+ pad: function (el) { var q = G.q, i = +el.dataset.i; if (G.solved || G.busy) return; setTimeout(function () { if (G && G.q === q) simonCount(); }, 0); SFX.pad(i); el.classList.add('lit'); setTimeout(function () { el.classList.remove('lit'); }, 300); Array.prototype.forEach.call(page.querySelectorAll('.simon .glow'), function (e) { e.classList.remove('glow'); });
   if (q.seq[G.sq.length] === i) { G.sq.push(i); if (G.sq.length === q.seq.length) correct(); } else { G.sq = []; wrong(null, 'Oops! Let’s watch again.'); var gq = G; setTimeout(function () { if (G === gq) playSeq(1.3); }, 1800); } },
  next: next
 };
