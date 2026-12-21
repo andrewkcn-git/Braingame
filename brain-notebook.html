@@ -310,6 +310,15 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 .lf-hintfig svg{width:100%;max-width:250px;height:auto}
 .lfhcap{font-size:15px;margin:4px 0}
 
+/* Target Sum visual solution hints (HINTS modal only) */
+.trvh{margin:8px 0 4px;border-top:2px dashed #cbd5e1;padding-top:6px}
+.trvh-title{font-weight:700;font-size:17px;text-align:center;margin-bottom:6px}
+.trvh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.trvh-card{background:#fffdf5;border:2px solid #e2d6b8;border-radius:12px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.trvh-card svg{width:100%;height:auto;display:block}
+.trvh-pill{font-family:Clear,sans-serif;font-weight:700;font-size:12px;background:#fff3bf;color:#9c3600;border:1.5px solid #e8590c;border-radius:999px;padding:0 8px}
+.trvh-prog{font-size:15px;margin:8px 0 4px}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
@@ -5181,7 +5190,7 @@ function play() { stopSpeak();
  scribSetup();
 }
 function tierCost(q, n) { return q.hc ? q.hc[n] : COST.hint[n]; }
-function hintCost() { if (G && G.q && G.q.type === 'loopFence') return lfHintCostNow(); var p = P(); var n = p.hints[G.q.id] || 0; if (n >= G.q.h.length) return 0; var c = tierCost(G.q, n); return p.bulbs < c && n === 0 ? 0 : c; }
+function hintCost() { if (G && G.q && G.q.type === 'loopFence') return lfHintCostNow(); if (G && G.q && G.q.type === 'targetRect' && (P().hints[G.q.id] || 0) >= G.q.h.length) { var tv = trVHState(); return tv.shown < tv.T ? 5 : 0; } var p = P(); var n = p.hints[G.q.id] || 0; if (n >= G.q.h.length) return 0; var c = tierCost(G.q, n); return p.bulbs < c && n === 0 ? 0 : c; }
 function renderStage() {
  var q = G.q, st = $('#stage'), an = $('#answer'), h = '', a = '';
  if (q.svg) h += q.svg;
@@ -5345,6 +5354,7 @@ function hintModal() {
  var q = G.q, p = P(), n = p.hints[q.id] || 0, names = q.hn || ['Nudge', 'Method', 'Almost there'], N = q.h.length, h = '<button class="rbtn grey close" data-act="close">✕</button><h2>🔍 HINTS</h2>';
  for (var i = 0; i < n; i++) h += '<div class="hint" id="hint' + i + '"><b>Hint ' + (i + 1) + ' of ' + N + ' · ' + names[i] + ':</b> ' + q.h[i] + '</div>';
  if (n < N) { var c = hintCost(); h += '<div class="center" style="margin-top:10px"><button class="btn blue" data-act="buyhint">Get hint ' + (n + 1) + ' of ' + N + ' (' + names[n] + ') ' + (c ? '−' + c + ' 💡' : 'FREE') + '</button>' + (c && p.bulbs < c ? '<p class="small">Not enough bulbs. Solving a level for the first time earns more (fewer tries = more 💡).</p>' : '') + (n === 0 && q.hw ? '<p class="small">Hint 1 explains the words and shows a picture. Hints never cost you stars. ⭐</p>' : '') + '</div>'; }
+ else if (q.type === 'targetRect') h += trVisualHintsHtml();
  else h += '<p class="small center">That’s all the hints! Still stuck? 📖 shows the answer and method.</p>';
  h += '<p class="small center">Hints don’t give the answer away — they point the way. 💡</p>';
  modal(h, true);
@@ -5537,6 +5547,7 @@ var A = {
  mv: function (el) { var d = el.dataset.d.split(','); move(+d[0], +d[1]); },
  hint: function () { if (G && G.q && G.q.type === 'loopFence') { if (lfHintTaps() === 0 && !G.solved) lfHintBuy(); else lfHintModal(); return; } hintModal(); },
  lfhint: function () { lfHintBuy(); },
+ trvh: function () { trVHBuy(); },
  savecode: function () { closeSettings(); var c = saveCode(); modal('<button class="rbtn grey close" data-act="close">✕</button><h2>💾 SAVE CODE</h2><p class="small">Copy this code and keep it (e.g. in Notes or WhatsApp). Paste it into any copy of Brain Notebook to bring all players’ progress back.</p><textarea id="scode" readonly style="width:100%;height:90px;font-size:12px">' + c + '</textarea><div class="row2"><button class="btn green" data-act="copycode">📋 Copy</button></div><p class="small">Load a code (this REPLACES the progress on this device):</p><textarea id="lcode" style="width:100%;height:70px;font-size:12px" placeholder="Paste a BN2-… code here"></textarea><div class="row2"><button class="btn orange" data-act="loadcode">📥 Load code</button></div>', true); },
  copycode: function () { var t = page.querySelector('#scode'); t.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(t.value); else document.execCommand('copy'); toast('Copied! Keep it somewhere safe.', 'happy'); } catch (e) { toast('Select the text and copy it by hand.', 'think'); } },
  loadcode: function () { var v = page.querySelector('#lcode').value; if (!v.trim()) return; try { var s = loadCode(v); if (!confirm('Replace the progress on this device with this code (' + s.profiles.length + ' player' + (s.profiles.length === 1 ? '' : 's') + ')?')) return; store = s; save(); closeModal(); G = null; toast('Progress loaded! 🎉', 'happy'); profileScreen(); } catch (e) { toast('That code doesn’t look right. Check you copied all of it.', 'think'); } },
@@ -5860,6 +5871,54 @@ PLAYSOL.targetRect = function (q) {
   '</div></div>';
 };
 
+/* Target Sum progressive visual solution hints (21 Dec 2026): after Hints 1-3, each extra hint reveals a batch of
+   valid rectangles inside the HINTS modal only (grouped by shape, round-robin), never touching the main board. */
+function trBatchSize(T) { if (T <= 4) return 1; if (T <= 12) return 2; if (T <= 15) return 3; if (T <= 18) return 4; if (T <= 24) return 4; return 5; }
+function trHintOrder(cfg) {
+ var groups = [], gi = {};
+ (cfg.rects || []).forEach(function (b, i) {
+  var k = (b[2] - b[0] + 1) + '×' + (b[3] - b[1] + 1);
+  if (gi[k] == null) { gi[k] = groups.length; groups.push([]); }
+  groups[gi[k]].push(i);
+ });
+ var bs = trBatchSize((cfg.rects || []).length), order = [], more = true;
+ while (more) { more = false; groups.forEach(function (g) { var take = g.splice(0, bs); if (take.length) order = order.concat(take); if (g.length) more = true; }); }
+ return order;
+}
+function trVHBatches() { var p = P(); return (p && p.trvh && p.trvh[G.q.id]) || 0; }
+function trVHState() {
+ var cfg = G.q.targetRect, T = (cfg.rects || []).length, bs = trBatchSize(T);
+ if (!G.trOrder) G.trOrder = trHintOrder(cfg);
+ return { T: T, bs: bs, shown: Math.min(T, trVHBatches() * bs), order: G.trOrder };
+}
+function trShapeOf(b) { return (b[2] - b[0] + 1) + '×' + (b[3] - b[1] + 1); }
+function trVisualHintsHtml() {
+ var cfg = G.q.targetRect, p = P(), st = trVHState();
+ var h = '<div class="trvh" id="trvh"><div class="trvh-title">🧩 Visual solution hints</div>';
+ if (st.shown) {
+  h += '<div class="trvh-grid">';
+  for (var k = 0; k < st.shown; k++) {
+   var idx = st.order[k];
+   h += '<div class="trvh-card"><div class="trvh-pill">#' + (k + 1) + ' · ' + trShapeOf(cfg.rects[idx]) + '</div>' + trSolSvg(cfg, idx) + '</div>';
+  }
+  h += '</div><p class="center trvh-prog" id="trvhprog"><b>Showing ' + st.shown + ' of ' + st.T + ' solutions</b></p>';
+ } else h += '<p class="center trvh-prog" id="trvhprog">Want to see a few solutions? Each hint shows ' + st.bs + ' example rectangle' + (st.bs > 1 ? 's' : '') + ', grouped by shape, right here.</p>';
+ if (st.shown < st.T) {
+  var next = Math.min(st.bs, st.T - st.shown), poor = p.bulbs < 5;
+  h += '<div class="center"><button class="btn blue" data-act="trvh"' + (poor ? ' disabled style="opacity:.5"' : '') + '>Show ' + (st.shown ? (next < st.bs ? 'remaining ' : 'next ') : 'first ') + next + ' solution' + (next > 1 ? 's' : '') + ' −5 💡</button>' + (poor ? '<p class="small">Not enough bulbs. Solving a level for the first time earns more (fewer tries = more 💡).</p>' : '') + '</div>';
+ } else h += '<p class="small center">All ' + st.T + ' solutions are shown here! 🎉</p>';
+ return h + '</div>';
+}
+function trVHBuy() {
+ if (!G || !G.q || G.q.type !== 'targetRect') return;
+ var p = P(), q = G.q; if ((p.hints[q.id] || 0) < q.h.length) return;
+ var st = trVHState(); if (st.shown >= st.T || p.bulbs < 5) return;
+ p.bulbs -= 5; p.trvh = p.trvh || {}; p.trvh[q.id] = trVHBatches() + 1; save(); SFX.hint();
+ var pb = $('#bulbs'); if (pb) pb.textContent = p.bulbs + ' 💡';
+ var hb = page.querySelector('[data-act=hint].bb'); if (hb) hb.lastChild.textContent = t('hint') + ' ×' + hintCost() + '💡';
+ hintModal();
+ var card = page.querySelector('#modal .card'), sec = page.querySelector('#trvh'); if (card && sec) card.scrollTop = Math.max(0, sec.offsetTop - 8);
+}
 /* ----- Game 2: Rotatable 3D Count the Cubes (Canvas2D painter's algorithm) ----- */
 var C3_PALS = {
  blue:  { top: '#eef6ff', left: '#7ab8f5', right: '#3b82d6', front: '#5aa0eb', back: '#2d68b8', bottom: '#234f8c', stroke: '#1d3557', bg1: '#f4f8ff', bg2: '#e1edfc' },
