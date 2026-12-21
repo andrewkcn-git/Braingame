@@ -304,6 +304,8 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 .lf-clue{font-family:Lucky,Clear,sans-serif;fill:#2b2b2b;pointer-events:none}
 .lf-clue.bad{fill:#e03131}
 
+.lfhintstat{font-size:14px;color:#8a6d00;font-weight:700;min-height:18px;margin-top:2px}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
@@ -5149,7 +5151,7 @@ function play() { stopSpeak();
  scribSetup();
 }
 function tierCost(q, n) { return q.hc ? q.hc[n] : COST.hint[n]; }
-function hintCost() { var p = P(); var n = p.hints[G.q.id] || 0; if (n >= G.q.h.length) return 0; var c = tierCost(G.q, n); return p.bulbs < c && n === 0 ? 0 : c; }
+function hintCost() { if (G && G.q && G.q.type === 'loopFence') return lfHintCostNow(); var p = P(); var n = p.hints[G.q.id] || 0; if (n >= G.q.h.length) return 0; var c = tierCost(G.q, n); return p.bulbs < c && n === 0 ? 0 : c; }
 function renderStage() {
  var q = G.q, st = $('#stage'), an = $('#answer'), h = '', a = '';
  if (q.svg) h += q.svg;
@@ -5503,7 +5505,8 @@ var A = {
  gear: function (el) { if (G.solved) return; if (el.dataset.d === L.gearLast(G.q.gn, G.q.first)) { el.classList.add('good'); correct(); } else { el.classList.add('bad'); wrong('Try following the gears one at a time.'); } },
  sw: function (el) { if (G.solved) return; var k = el.dataset.s; G.sw[k] = !G.sw[k]; SFX.click(); $('#circ').innerHTML = circuitSvg(); },
  mv: function (el) { var d = el.dataset.d.split(','); move(+d[0], +d[1]); },
- hint: function () { hintModal(); },
+ hint: function () { if (G && G.q && G.q.type === 'loopFence') { lfHintModal(); return; } hintModal(); },
+ lfhint: function () { lfHintBuy(); },
  savecode: function () { closeSettings(); var c = saveCode(); modal('<button class="rbtn grey close" data-act="close">✕</button><h2>💾 SAVE CODE</h2><p class="small">Copy this code and keep it (e.g. in Notes or WhatsApp). Paste it into any copy of Brain Notebook to bring all players’ progress back.</p><textarea id="scode" readonly style="width:100%;height:90px;font-size:12px">' + c + '</textarea><div class="row2"><button class="btn green" data-act="copycode">📋 Copy</button></div><p class="small">Load a code (this REPLACES the progress on this device):</p><textarea id="lcode" style="width:100%;height:70px;font-size:12px" placeholder="Paste a BN2-… code here"></textarea><div class="row2"><button class="btn orange" data-act="loadcode">📥 Load code</button></div>', true); },
  copycode: function () { var t = page.querySelector('#scode'); t.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(t.value); else document.execCommand('copy'); toast('Copied! Keep it somewhere safe.', 'happy'); } catch (e) { toast('Select the text and copy it by hand.', 'think'); } },
  loadcode: function () { var v = page.querySelector('#lcode').value; if (!v.trim()) return; try { var s = loadCode(v); if (!confirm('Replace the progress on this device with this code (' + s.profiles.length + ' player' + (s.profiles.length === 1 ? '' : 's') + ')?')) return; store = s; save(); closeModal(); G = null; toast('Progress loaded! 🎉', 'happy'); profileScreen(); } catch (e) { toast('That code doesn’t look right. Check you copied all of it.', 'think'); } },
@@ -6010,7 +6013,12 @@ function lfSvgHtml(cfg, st, badCells, isSolution) {
  for (var r2 = 0; r2 <= R; r2++) {
   for (var c2 = 0; c2 < C; c2++) {
    var x1 = pad + c2 * step, y1 = pad + r2 * step, x2 = x1 + step, on = !!st.h[r2][c2];
-   if (on) {
+   var hintOn = !isSolution && on && st.hintH && st.hintH[r2][c2];
+   if (hintOn) {
+    s += '<line class="lf-hintfence" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#f2b705" stroke-width="12" stroke-linecap="round"/>';
+    s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#12b886" stroke-width="6" stroke-linecap="round"/>';
+    s += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y1 - 6) + '" text-anchor="middle" font-size="11" pointer-events="none">🔒</text>';
+   } else if (on) {
     s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#2b8a3e" stroke-width="8" stroke-linecap="round"/>';
     s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#51cf66" stroke-width="3" stroke-linecap="round"/>';
    } else {
@@ -6022,7 +6030,12 @@ function lfSvgHtml(cfg, st, badCells, isSolution) {
  for (var r3 = 0; r3 < R; r3++) {
   for (var c3 = 0; c3 <= C; c3++) {
    var vx = pad + c3 * step, vy1 = pad + r3 * step, vy2 = vy1 + step, von = !!st.v[r3][c3];
-   if (von) {
+   var vhintOn = !isSolution && von && st.hintV && st.hintV[r3][c3];
+   if (vhintOn) {
+    s += '<line class="lf-hintfence" x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="#f2b705" stroke-width="12" stroke-linecap="round"/>';
+    s += '<line x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="#12b886" stroke-width="6" stroke-linecap="round"/>';
+    s += '<text x="' + (vx + 7) + '" y="' + ((vy1 + vy2) / 2 + 4) + '" text-anchor="start" font-size="11" pointer-events="none">🔒</text>';
+   } else if (von) {
     s += '<line x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="#2b8a3e" stroke-width="8" stroke-linecap="round"/>';
     s += '<line x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="#51cf66" stroke-width="3" stroke-linecap="round"/>';
    } else {
@@ -6088,15 +6101,74 @@ function lfValidate(cfg, st) {
  }
  return { bad: bad, edges: edges, singleLoop: allDeg2 && connected };
 }
+/* Loop Fence hints (21 Dec 2026): each hint ×5 reveals the next connected stretch of the verified solution loop. */
+function lfOrderLoop(cfg) {
+ var R = cfg.rows, C = cfg.cols, adj = {};
+ function key(r, c) { return r + ',' + c; }
+ function add(a, b, e) { (adj[a] = adj[a] || []).push({ v: b, e: e }); (adj[b] = adj[b] || []).push({ v: a, e: e }); }
+ for (var r = 0; r <= R; r++) for (var c = 0; c < C; c++) if (cfg.solH[r][c]) add(key(r, c), key(r, c + 1), { k: 'h', r: r, c: c });
+ for (var r2 = 0; r2 < R; r2++) for (var c2 = 0; c2 <= C; c2++) if (cfg.solV[r2][c2]) add(key(r2, c2), key(r2 + 1, c2), { k: 'v', r: r2, c: c2 });
+ var start = Object.keys(adj)[0], order = [], cur = start, prevEdge = null;
+ if (!start) return order;
+ for (var guard = 0; guard < 1000; guard++) {
+  var nb = adj[cur], nx = null;
+  for (var i = 0; i < nb.length; i++) if (!prevEdge || nb[i].e !== prevEdge) { nx = nb[i]; break; }
+  if (!nx) break;
+  order.push(nx.e); prevEdge = nx.e; cur = nx.v;
+  if (cur === start) break;
+ }
+ return order;
+}
+function lfChunk(total) { return total <= 16 ? 3 : Math.max(3, Math.min(4, Math.ceil(total / 7))); }
+function lfHintTaps() { var p = P(); return (p && p.hints[G.q.id]) || 0; }
+function lfHintCostNow() { var p = P(), n = lfHintTaps(); return p.bulbs < 5 && n === 0 ? 0 : 5; }
+function lfApplyHints() {
+ var cfg = G.q.loopFence, lf = G.lf; if (!lf.order) lf.order = lfOrderLoop(cfg);
+ var total = lf.order.length, chunk = lfChunk(total), upTo = Math.min(total, lfHintTaps() * chunk);
+ if (!lf.hintH) lf.hintH = cfg.solH.map(function (row) { return row.map(function () { return 0; }); });
+ if (!lf.hintV) lf.hintV = cfg.solV.map(function (row) { return row.map(function () { return 0; }); });
+ for (var i = 0; i < upTo; i++) { var e = lf.order[i]; if (e.k === 'h') { lf.hintH[e.r][e.c] = 1; lf.h[e.r][e.c] = 1; } else { lf.hintV[e.r][e.c] = 1; lf.v[e.r][e.c] = 1; } }
+ lf.hintRevealed = upTo;
+ return { total: total, chunk: chunk, revealed: upTo };
+}
+function lfHintModal() {
+ var q = G.q, cfg = q.loopFence, p = P();
+ if (!G.lf.order) G.lf.order = lfOrderLoop(cfg);
+ var total = G.lf.order.length, chunk = lfChunk(total), rev = Math.min(total, lfHintTaps() * chunk), c = lfHintCostNow();
+ var h = '<button class="rbtn grey close" data-act="close">✕</button><h2>🔍 LOOP HINTS</h2>';
+ h += '<div class="mrow">' + mascot('think', p.color) + '<div class="bubble">Each hint draws the next <b>' + chunk + ' connected fences</b> of the correct loop right on the board (gold outline, 🔒). Hint fences stay locked in place — keep going and finish the loop yourself!</div></div>';
+ h += '<p class="center"><b>Hint fences revealed: ' + rev + ' / ' + total + '</b></p>';
+ if (rev < total) {
+  var next = Math.min(chunk, total - rev);
+  h += '<div class="center" style="margin-top:6px"><button class="btn blue" data-act="lfhint"' + (p.bulbs < c ? ' disabled style="opacity:.5"' : '') + '>Show the next ' + next + ' fences ' + (c ? '−' + c + ' 💡' : '(FREE)') + '</button>' + (p.bulbs < c ? '<p class="small">Not enough bulbs. Solving a level for the first time earns more (fewer tries = more 💡).</p>' : '') + '</div>';
+ } else h += '<p class="small center">Every fence of the loop is now shown! Tap ✓ Submit to finish. 🎉</p>';
+ h += '<div class="center"><button class="btn grey sm" data-act="close">Back to the board</button></div>';
+ modal(h, true);
+}
+function lfHintBuy() {
+ if (!G || G.solved || G.q.type !== 'loopFence') return;
+ var p = P(), q = G.q, before = lfApplyHints(), c = lfHintCostNow();
+ if (before.revealed >= before.total) return;
+ if (p.bulbs < c) return;
+ p.bulbs -= c; p.hints[q.id] = lfHintTaps() + 1; save(); SFX.hint();
+ var after = lfApplyHints();
+ G.lf.msg = 'Hint: added ' + (after.revealed - before.revealed) + ' connected fences (' + after.revealed + ' / ' + after.total + ' revealed)';
+ lfRefresh();
+ var hs = $('#lfhintstat'); if (hs) hs.textContent = G.lf.msg;
+ var pb = $('#bulbs'); if (pb) pb.textContent = p.bulbs + ' 💡';
+ var hb = page.querySelector('[data-act=hint].bb'); if (hb) hb.lastChild.textContent = t('hint') + ' ×' + hintCost() + '💡';
+ lfHintModal();
+}
 PLAYT.loopFence = function (q) {
  var cfg = q.loopFence, R = cfg.rows, C = cfg.cols;
  var h = [], v = [];
  for (var r = 0; r <= R; r++) { var row = []; for (var c = 0; c < C; c++) row.push(0); h.push(row); }
  for (var r2 = 0; r2 < R; r2++) { var row2 = []; for (var c2 = 0; c2 <= C; c2++) row2.push(0); v.push(row2); }
  G.lf = { h: h, v: v };
+ var hi = lfApplyHints();
  return {
   h: '<div class="lf-wrap" id="lfwrap">' + lfSvgHtml(cfg, G.lf, null, false) + '</div>',
-  a: '<div class="center"><div class="pstat" id="lfstat">Fences placed: 0</div><div class="row2"><button class="btn grey" data-act="lfclear">↺ Clear</button><button class="btn green" data-act="lfsub">✓ Submit</button></div></div>'
+  a: '<div class="center"><div class="pstat" id="lfstat">Fences placed: ' + lfCountEdges(G.lf) + '</div><div class="lfhintstat" id="lfhintstat">' + (hi.revealed ? 'Hint fences revealed: ' + hi.revealed + ' / ' + hi.total + ' 🔒' : '') + '</div><div class="row2"><button class="btn grey" data-act="lfclear">↺ Clear</button><button class="btn green" data-act="lfsub">✓ Submit</button></div></div>'
  };
 };
 PLAYB.loopFence = function () {
@@ -6106,6 +6178,7 @@ PLAYB.loopFence = function () {
   var t = e.target;
   if (!t || !t.dataset || !t.dataset.lf) return;
   var parts = t.dataset.lf.split('-'), kind = parts[0], r = +parts[1], c = +parts[2];
+  if ((kind === 'h' ? (G.lf.hintH && G.lf.hintH[r][c]) : (G.lf.hintV && G.lf.hintV[r][c]))) { pstat('lfstat', '🔒 That fence is a hint fence — it stays!'); return; }
   if (kind === 'h') G.lf.h[r][c] = G.lf.h[r][c] ? 0 : 1;
   else G.lf.v[r][c] = G.lf.v[r][c] ? 0 : 1;
   SFX.tap();
@@ -6114,8 +6187,8 @@ PLAYB.loopFence = function () {
 };
 A.lfclear = function () {
  if (!G || G.solved || !G.lf) return;
- G.lf.h.forEach(function (row) { for (var i = 0; i < row.length; i++) row[i] = 0; });
- G.lf.v.forEach(function (row) { for (var i = 0; i < row.length; i++) row[i] = 0; });
+ G.lf.h.forEach(function (row, rr) { for (var i = 0; i < row.length; i++) row[i] = (G.lf.hintH && G.lf.hintH[rr][i]) ? 1 : 0; });
+ G.lf.v.forEach(function (row, rr) { for (var i = 0; i < row.length; i++) row[i] = (G.lf.hintV && G.lf.hintV[rr][i]) ? 1 : 0; });
  SFX.tap(); lfRefresh();
 };
 A.lfsub = function () {
