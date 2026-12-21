@@ -319,6 +319,16 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 .trvh-pill{font-family:Clear,sans-serif;font-weight:700;font-size:12px;background:#fff3bf;color:#9c3600;border:1.5px solid #e8590c;border-radius:999px;padding:0 8px}
 .trvh-prog{font-size:15px;margin:8px 0 4px}
 
+/* 22 Dec 2026: highlight the level last opened when returning to the Levels screen */
+.tile.lastfocus{outline:4px solid #ff8a3d;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,138,61,.28)}
+
+/* 22 Dec 2026: full-viewport scribble layer + pinned pencil / workings bar */
+.scrib{position:fixed;left:0;top:0;z-index:15}
+.scrib.behind{visibility:hidden}
+.pencilbtn.pinned{position:fixed;z-index:30}
+.scribbar.pinned{position:fixed;z-index:31;margin:0;justify-content:flex-start;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#qbody.scribing{overflow:auto}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
@@ -5046,7 +5056,7 @@ function header(mid, back) {
 }
 var nextTmr = null;
 function clearNextDelay() { if (nextTmr) { clearTimeout(nextTmr); nextTmr = null; } if (G) G.nextLock = false; }
-function setPage(html) { clearNextDelay(); motionStop(); page.innerHTML = html; document.body.classList.remove('lchi'); }
+function setPage(html) { scribDrop(); clearNextDelay(); motionStop(); page.innerHTML = html; document.body.classList.remove('lchi'); }
 function profileScreen() {
  var h = '<div class="hdr">' + SWITCH + '<div class="lvl">' + t('players') + '</div><button class="rbtn yellow" data-act="settings" aria-label="settings">⚙️</button></div><div class="redline"></div><div class="body"><div class="mrow">' + mascot('happy') + '<div class="bubble">Hi! I’m <b>Edison</b>. Pick your name so I can save your progress! 💾</div></div>';
  store.profiles.forEach(function (p) { var n = Object.keys(p.done).length; h += '<button class="prow' + (p.id === store.cur ? ' on' : '') + '" data-act="pickp" data-id="' + p.id + '">' + mascot('sm', p.color) + '<div class="grow">' + esc(p.name) + '<small>⭐ ' + starsTotal(p) + ' · ' + n + ' levels · ' + p.bulbs + ' 💡</small></div><span>▶</span></button>'; });
@@ -5079,13 +5089,13 @@ function home() {
 function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
 function unlocked(cat, i) { var p = P(), l = BY[cat]; return p.settings.unlockAll || i <= gradeStart(cat) || !!p.done[l[i].id] || !!p.done[l[i - 1].id]; }
 function curIndex(cat) { var p = P(), l = BY[cat], s = gradeStart(cat); for (var i = s; i < l.length; i++) if (!p.done[l[i].id]) return i; for (i = 0; i < s; i++) if (!p.done[l[i].id]) return i; return -1; }
-var lvState = { cat: 'brain', pg: 0, view: null };
+var lvState = { cat: 'brain', pg: 0, view: null, focus: {} }; /* focus[cat] = index of the level last opened from/in this category (22 Dec 2026) */
 function levels(cat, pg, view) { stopSpeak();
  var p = P(); if (lvState.cat !== cat || view === undefined && lvState.view == null) lvState.view = defaultView(cat); if (view != null) lvState.view = view;
  lvState.cat = cat; if (p && p.lastCat !== cat) { p.lastCat = cat; save(); }
  var all = BY[cat], c = CATS.filter(function (x) { return x.id === cat; })[0], v = lvState.view, gs = catGrades(cat); if (v !== 'All' && gs.indexOf(v) < 0) v = lvState.view = 'All';
  var idx = []; all.forEach(function (q, i) { if (v === 'All' || gkey(q.stage) === v) idx.push(i); });
- var ci2 = curIndex(cat); if (pg == null) { var at = idx.indexOf(ci2); pg = at < 0 ? 0 : Math.floor(at / 20); } var pages = Math.max(1, Math.ceil(idx.length / 20)); pg = Math.min(pg, pages - 1); lvState.pg = pg;
+ var ci2 = curIndex(cat); if (pg == null) { var fi = lvState.focus[cat], at = (fi != null && idx.indexOf(fi) >= 0) ? idx.indexOf(fi) : idx.indexOf(ci2); pg = at < 0 ? 0 : Math.floor(at / 20); } var pages = Math.max(1, Math.ceil(idx.length / 20)); pg = Math.min(pg, pages - 1); lvState.pg = pg;
  var h = header(t('levels'), 'home') + '<div class="body"><div class="center" style="font-size:22px;margin-bottom:4px">' + c.icon + ' ' + c.name + '</div><div class="center small" style="margin-bottom:6px">⭐ ' + catStars(p, cat) + ' / ' + all.length * 3 + ' · tap a finished level to replay it and go for ⭐⭐⭐</div>';
  h += '<div class="gtabs">' + ['All'].concat(gs).map(function (g) { var n = g === 'All' ? all.length : all.filter(function (q) { return gkey(q.stage) === g; }).length; return '<button class="gtab' + (g === v ? ' on' : '') + '" data-act="lvgrade" data-g="' + g + '"' + (g !== 'All' ? ' style="--gc:' + SC({ stage: g === 'Sec' ? 'Sec 1' : g }) + '"' : '') + '>' + g + '<small>' + n + '</small></button>'; }).join('') + '</div><div class="tabs">';
  for (var i = 0; i < pages; i++) h += '<button class="tab' + (i === pg ? ' on' : '') + '" data-act="lvpg" data-p="' + i + '">' + (idx.length ? (idx[i * 20] + 1) + '-' + (idx[Math.min(idx.length, i * 20 + 20) - 1] + 1) : '-') + '</button>';
@@ -5093,10 +5103,12 @@ function levels(cat, pg, view) { stopSpeak();
  for (var k = pg * 20; k < Math.min(idx.length, pg * 20 + 20); k++) {
   var j = idx[k], q = all[j], d = p.done[q.id], un = unlocked(cat, j), cls = d ? 'done' : (!un ? 'lock' : (j === ci2 ? 'cur' : ''));
   var inner = d ? (j + 1) + '<span class="st">' + (d.stars ? '⭐'.repeat(d.stars) : '✓') + '</span>' : (!un ? '🔒' : (j + 1));
+  if (lvState.focus[cat] === j) cls += ' lastfocus';
   h += '<button class="tile ' + cls + '" data-act="play" data-c="' + cat + '" data-i="' + j + '">' + inner + '<span class="df" style="background:' + SC(q) + '">' + q.stage + (q.ch ? ' ⭐' : '') + '</span></button>';
  }
  h += '</div><div class="pager"><button class="rbtn grey" data-act="lvpg" data-p="' + Math.max(0, pg - 1) + '">◀</button><span class="small">Colour = grade: ' + catRange(cat) + '</span><button class="rbtn grey" data-act="lvpg" data-p="' + Math.min(pages - 1, pg + 1) + '">▶</button></div></div>';
  setPage(h);
+ var lf = page.querySelector('.tiles .tile.lastfocus'); if (lf && lf.scrollIntoView) { try { lf.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { lf.scrollIntoView(); } }
 }
 function qById(id) { for (var i = 0; i < QS.length; i++) if (QS[i].id === id) return QS[i]; }
 /* ---------- play ---------- */
@@ -5127,53 +5139,92 @@ function progressUpdate() {
    When it is off, the drawing stays visible but the canvas ignores touches (pointer-events: none), so answers can be tapped.
    Strokes are kept as fractions of the body's size, so they stay in place if the layout changes. Cleared on every level change. */
 var SCRIB_CATS = { brain: 1, math: 1, phys: 1, sci: 1 };
-var SB = { on: false, tool: 'pen', strokes: [], cur: null, cv: null, ro: null };
-function scribReset() { SB.on = false; SB.tool = 'pen'; SB.strokes = []; SB.cur = null; SB.cv = null; if (SB.ro) { try { SB.ro.disconnect(); } catch (e) { } SB.ro = null; } }
+/* 22 Dec 2026: the scribble canvas is a full-viewport layer (so on iPad the wooden margins left and right of the notebook can be
+   scribbled on too). Strokes are stored in notebook-content coordinates (viewport x, viewport y + #qbody scrollTop) and redrawn
+   shifted by -scrollTop, so they stay locked to the grid squares while scrolling and cover the bottom rows of tall levels.
+   The pencil button and the pen/eraser/clear/done bar are pinned to .page (outside the scrolling #qbody), so they stay visible. */
+var SB = { on: false, tool: 'pen', strokes: [], cur: null, cv: null, ro: null, body: null, ptrs: {}, scroll: null, panY: null };
+function scribDrop() { ['scrib', 'pencilbtn', 'scribbar'].forEach(function (id) { var el = document.getElementById(id); if (el && el.parentNode && el.parentNode !== page.querySelector('#qbody') && !(id !== 'scrib' && el.parentNode.classList && el.parentNode.classList.contains('progrow'))) el.remove(); });
+ if (SB.body && SB.scroll) { try { SB.body.removeEventListener('scroll', SB.scroll); } catch (e) { } } SB.scroll = null; SB.body = null; if (SB.ro) { try { SB.ro.disconnect(); } catch (e) { } SB.ro = null; } SB.cv = null; }
+function scribReset() { scribDrop(); SB.on = false; SB.tool = 'pen'; SB.strokes = []; SB.cur = null; SB.ptrs = {}; }
 function scribBar() {
- var b = page.querySelector('#scribbar'); if (!b) return; b.hidden = !SB.on;
+ var b = document.querySelector('#scribbar'); if (!b) return; b.hidden = !SB.on;
  b.innerHTML = '<span class="slabel">✏️ Workings</span><button class="sbtn' + (SB.tool === 'pen' ? ' on' : '') + '" data-act="stool" data-t="pen" aria-label="pencil">✏️ Pencil</button>' +
   '<button class="sbtn' + (SB.tool === 'eraser' ? ' on' : '') + '" data-act="stool" data-t="eraser" aria-label="eraser">▰ Eraser</button>' +
   '<button class="sbtn" data-act="sclear" aria-label="clear all">🗑 Clear</button><button class="sbtn done" data-act="sdone" aria-label="done writing">✓ Done</button>';
- var pb = page.querySelector('#pencilbtn'); if (pb) { pb.classList.toggle('on', SB.on); pb.setAttribute('aria-pressed', SB.on ? 'true' : 'false'); }
+ var pb = document.querySelector('#pencilbtn'); if (pb) { pb.classList.toggle('on', SB.on); pb.setAttribute('aria-pressed', SB.on ? 'true' : 'false'); }
 }
+function scribPin() {
+ var pb = document.querySelector('#pencilbtn'), bar = document.querySelector('#scribbar'), body = page.querySelector('#qbody'); if (!body) return;
+ var pr = page.getBoundingClientRect(), br = body.getBoundingClientRect();
+ if (pb) { if (pb.parentNode !== document.body) document.body.appendChild(pb); pb.classList.add('pinned'); pb.style.top = Math.round(br.top + 4) + 'px'; pb.style.right = Math.round(window.innerWidth - pr.right + 10) + 'px'; }
+ if (bar) { if (bar.parentNode !== document.body) document.body.appendChild(bar); bar.classList.add('pinned'); bar.style.top = Math.round(br.top + 4) + 'px'; bar.style.left = Math.round(pr.left + 10) + 'px'; bar.style.width = Math.round(pr.width - 66) + 'px'; }
+}
+function scribClip() {
+ var cv = SB.cv, body = page.querySelector('#qbody'); if (!cv || !body) return;
+ var pr = page.getBoundingClientRect(), br = body.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+ var L = Math.max(0, pr.left), R = Math.min(W, pr.right), T = Math.max(0, br.top), B = Math.min(H, br.bottom);
+ var pts = [[0, 0], [L, 0], [L, T], [R, T], [R, 0], [W, 0], [W, H], [R, H], [R, B], [L, B], [L, H], [0, H]];
+ cv.style.clipPath = 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')';
+}
+function scribBlocked() { return !!(page && page.querySelector('#modal, #setmodal')); }
 function scribSize() {
- var body = page.querySelector('#qbody'), cv = SB.cv; if (!body || !cv) return;
- var w = body.clientWidth, hh = Math.max(body.scrollHeight, body.clientHeight), dpr = Math.min(window.devicePixelRatio || 1, 3);
+ var cv = SB.cv; if (!cv) return;
+ var w = window.innerWidth, hh = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); }
  cv.style.width = w + 'px'; cv.style.height = hh + 'px';
- scribDraw();
+ scribClip(); scribPin(); scribDraw();
 }
 function scribDraw() {
- var cv = SB.cv; if (!cv) return; var ctx = cv.getContext('2d'), w = cv.clientWidth, hh = cv.clientHeight, dpr = cv.width / Math.max(1, w);
+ var cv = SB.cv; if (!cv) return; var ctx = cv.getContext('2d'), w = cv.clientWidth || window.innerWidth, hh = cv.clientHeight || window.innerHeight, dpr = cv.width / Math.max(1, w);
+ var body = SB.body || page.querySelector('#qbody'), st = body ? body.scrollTop : 0;
  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, hh); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
- SB.strokes.concat(SB.cur ? [SB.cur] : []).forEach(function (st) {
-  ctx.globalCompositeOperation = st.tool === 'eraser' ? 'destination-out' : 'source-over';
-  ctx.strokeStyle = '#1f4fd1'; ctx.fillStyle = '#1f4fd1'; ctx.lineWidth = st.tool === 'eraser' ? 26 : 3.5;
-  var P0 = st.pts; if (P0.length === 1) { ctx.beginPath(); ctx.arc(P0[0][0] * w, P0[0][1] * hh, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return; }
-  ctx.beginPath(); ctx.moveTo(P0[0][0] * w, P0[0][1] * hh);
-  for (var i = 1; i < P0.length; i++) ctx.lineTo(P0[i][0] * w, P0[i][1] * hh);
+ SB.strokes.concat(SB.cur ? [SB.cur] : []).forEach(function (s) {
+  ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = '#1f4fd1'; ctx.fillStyle = '#1f4fd1'; ctx.lineWidth = s.tool === 'eraser' ? 26 : 3.5;
+  var P0 = s.pts; if (P0.length === 1) { ctx.beginPath(); ctx.arc(P0[0][0], P0[0][1] - st, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return; }
+  ctx.beginPath(); ctx.moveTo(P0[0][0], P0[0][1] - st);
+  for (var i = 1; i < P0.length; i++) ctx.lineTo(P0[i][0], P0[i][1] - st);
   ctx.stroke();
  });
  ctx.globalCompositeOperation = 'source-over';
  cv.style.display = (SB.on || SB.strokes.length) ? 'block' : 'none';
+ cv.classList.toggle('behind', scribBlocked());
 }
-function scribPoint(e) { var r = SB.cv.getBoundingClientRect(); return [(e.clientX - r.left) / Math.max(1, r.width), (e.clientY - r.top) / Math.max(1, r.height)]; }
+function scribPoint(e) { var body = SB.body, st = body ? body.scrollTop : 0; return [e.clientX, e.clientY + st]; }
 function scribSetup() {
  var q = G && G.q, body = page.querySelector('#qbody'); if (!q || !body || !SCRIB_CATS[q.cat]) return;
- var cv = document.createElement('canvas'); cv.id = 'scrib'; cv.className = 'scrib'; cv.setAttribute('aria-hidden', 'true'); body.appendChild(cv); SB.cv = cv;
- cv.addEventListener('pointerdown', function (e) { if (!SB.on) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } SB.cur = { tool: SB.tool, pts: [scribPoint(e)] }; scribDraw(); });
- cv.addEventListener('pointermove', function (e) { if (!SB.on || !SB.cur) return; e.preventDefault(); var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; (evs.length ? evs : [e]).forEach(function (ev) { SB.cur.pts.push(scribPoint(ev)); }); scribDraw(); });
- function end(e) { if (!SB.cur) return; SB.strokes.push(SB.cur); SB.cur = null; scribDraw(); }
- cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('lostpointercapture', end);
- if (window.ResizeObserver) { SB.ro = new ResizeObserver(function () { scribSize(); }); SB.ro.observe(body); }
- scribSize(); scribMode();
+ scribDrop(); SB.body = body;
+ var cv = document.createElement('canvas'); cv.id = 'scrib'; cv.className = 'scrib'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); SB.cv = cv;
+ cv.addEventListener('pointerdown', function (e) {
+  if (!SB.on) return; e.preventDefault();
+  SB.ptrs[e.pointerId] = [e.clientX, e.clientY];
+  if (Object.keys(SB.ptrs).length > 1) { if (SB.cur) { SB.strokes.push(SB.cur); SB.cur = null; scribDraw(); } SB.panY = e.clientY; return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+  SB.cur = { tool: SB.tool, pts: [scribPoint(e)] }; scribDraw();
+ });
+ cv.addEventListener('pointermove', function (e) {
+  if (!SB.on) return;
+  if (SB.ptrs[e.pointerId]) SB.ptrs[e.pointerId] = [e.clientX, e.clientY];
+  if (Object.keys(SB.ptrs).length > 1) {
+   e.preventDefault(); var ids = Object.keys(SB.ptrs), y = (SB.ptrs[ids[0]][1] + SB.ptrs[ids[1]][1]) / 2;
+   if (SB.panY != null && body) body.scrollTop -= (y - SB.panY); SB.panY = y; return; }
+  if (!SB.cur) return; e.preventDefault(); var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; (evs.length ? evs : [e]).forEach(function (ev) { SB.cur.pts.push(scribPoint(ev)); }); scribDraw();
+ });
+ function end(e) { delete SB.ptrs[e.pointerId]; if (Object.keys(SB.ptrs).length < 2) SB.panY = null; if (!SB.cur) return; SB.strokes.push(SB.cur); SB.cur = null; scribDraw(); }
+ cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+ cv.addEventListener('wheel', function (e) { if (body) body.scrollTop += e.deltaY; }, { passive: true });
+ SB.scroll = function () { scribDraw(); }; body.addEventListener('scroll', SB.scroll, { passive: true });
+ if (window.ResizeObserver) { SB.ro = new ResizeObserver(function () { scribSize(); }); SB.ro.observe(body); SB.ro.observe(page); var stg = page.querySelector('#stage'); if (stg) SB.ro.observe(stg); }
+ scribPin(); scribSize(); scribMode();
 }
 function scribMode() {
  var cv = SB.cv; if (cv) { cv.classList.toggle('active', SB.on); }
- var body = page.querySelector('#qbody'); if (body) body.classList.toggle('scribing', SB.on);
- scribBar(); scribDraw();
+ SB.ptrs = {};
+ scribSize(); scribBar(); scribDraw();
 }
-function startLevel(cat, i) { var q = BY[cat][i]; G = { mode: 'level', cat: cat, idx: i, q: q }; play(); }
+if (!window.__scribWin) { window.__scribWin = 1; window.addEventListener('resize', function () { if (SB.cv) scribSize(); }); }
+function startLevel(cat, i) { lvState.focus[cat] = i; var q = BY[cat][i]; G = { mode: 'level', cat: cat, idx: i, q: q }; play(); }
 function play() { stopSpeak();
  var q = G.q, p = P(), c = CATS.filter(function (x) { return x.id === q.cat; })[0];
  scribReset();
@@ -5376,8 +5427,8 @@ function doReveal() {
  try { reportUsageProgress(usageSummary(p, G.q)); } catch (e) { } closeModal(); result(0, [], 0, true);
 }
 /* ---------- modal / settings ---------- */
-function modal(html, closable) { closeModal(); var m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div class="card">' + html + '</div>'; if (closable) m.addEventListener('click', function (e) { if (e.target === m) closeModal(); }); page.appendChild(m); }
-function closeModal() { clearNextDelay(); var m = page.querySelector('#modal'); if (m) m.remove(); }
+function modal(html, closable) { closeModal(); var m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div class="card">' + html + '</div>'; if (closable) m.addEventListener('click', function (e) { if (e.target === m) closeModal(); }); page.appendChild(m); if (SB.cv) scribDraw(); }
+function closeModal() { setTimeout(function () { if (SB.cv) scribDraw(); }, 0); clearNextDelay(); var m = page.querySelector('#modal'); if (m) m.remove(); }
 function settingsModal() {
  var s = S(), p = P(); 
  var h = '<button class="rbtn grey close" data-act="closeset">✕</button><h2>' + t('settings') + '</h2><div class="sbtns">' + [['sound', '🔊', 'orange'], ['music', '🎵', 'blue'], ['vibe', '📳', 'purple'], ['tts', '🗣️', 'green']].map(function (b) { return '<button class="sb' + (s[b[0]] ? '' : ' off') + '" data-act="tog" data-k="' + b[0] + '"><span class="rbtn ' + b[2] + '">' + b[1] + '</span>' + t(b[0]) + '</button>'; }).join('') + '</div>';
@@ -5393,8 +5444,8 @@ function settingsModal() {
  var u = page.querySelector('#setmodal #unl'); if (u) u.addEventListener('change', function () { P().settings.unlockAll = u.checked; save(); refresh(); settingsModal(); });
 }
 /* 20 Dec 2026: settings open as an overlay above whatever is showing (question, result card, sticker book) and close back to exactly the same screen. */
-function showSettings(h) { closeSettings(); var m = document.createElement('div'); m.className = 'modal setmodal'; m.id = 'setmodal'; m.innerHTML = '<div class="card">' + h + '</div>'; m.addEventListener('click', function (e) { if (e.target === m) closeSettings(); }); page.appendChild(m); }
-function closeSettings() { var m = page.querySelector('#setmodal'); if (m) m.remove(); }
+function showSettings(h) { closeSettings(); var m = document.createElement('div'); m.className = 'modal setmodal'; m.id = 'setmodal'; m.innerHTML = '<div class="card">' + h + '</div>'; m.addEventListener('click', function (e) { if (e.target === m) closeSettings(); }); page.appendChild(m); if (SB.cv) scribDraw(); }
+function closeSettings() { setTimeout(function () { if (SB.cv) scribDraw(); }, 0); var m = page.querySelector('#setmodal'); if (m) m.remove(); }
 function refresh() { if (G && page.querySelector('#stage') && !G.solved) { var pb = $('#bulbs'); if (pb) pb.textContent = bulbs() + ' 💡'; return; } if (page.querySelector('.tiles')) levels(lvState.cat, lvState.pg); else if (page.querySelector('.cats')) home(); }
 function menuModal() { modal('<button class="rbtn grey close" data-act="close">✕</button><h2>MENU</h2><div class="row2" style="flex-direction:column"><button class="btn orange" data-act="home">🏠 ' + t('home') + '</button><button class="btn green" data-act="levelsbtn">▦ ' + t('levels') + '</button><button class="btn blue" data-act="players">👥 ' + t('switchp') + '</button></div>', true); }
 function confetti() {
@@ -5520,7 +5571,7 @@ var A = {
  tog: function (el) { var k = el.dataset.k; P().settings[k] = !P().settings[k]; save(); musicSync(); settingsModal(); },
  cat: function (el) { levels(el.dataset.c); },
  lvpg: function (el) { levels(lvState.cat, +el.dataset.p); },
- levelsbtn: function () { closeModal(); if (G) { if (lvState.cat === G.q.cat && lvState.view && lvState.view !== 'All' && lvState.view !== gkey(G.q.stage)) lvState.view = gkey(G.q.stage); levels(G.q.cat); } else levels(lvState.cat); G = null; },
+ levelsbtn: function () { closeModal(); if (G) { lvState.focus[G.q.cat] = G.idx; if (lvState.cat === G.q.cat && lvState.view && lvState.view !== 'All' && lvState.view !== gkey(G.q.stage)) lvState.view = gkey(G.q.stage); levels(G.q.cat); } else levels(lvState.cat); G = null; },
  play: function (el) { var c = el.dataset.c, i = +el.dataset.i; if (!unlocked(c, i)) { SFX.wrong(); toast('Locked! Finish level ' + i + ' first 🔒 (Parents can unlock all levels in ⚙ settings.)', 'think'); return; } startLevel(c, i); },
  key: function (el) { if (G.solved || G.input.length >= 7) return; G.input += el.dataset.k; $('#inp').textContent = G.input; },
  del: function () { G.input = G.input.slice(0, -1); $('#inp').textContent = G.input; },
@@ -6293,7 +6344,7 @@ window.BN_PLAY = { playFit: playFit, doDrop: doDrop, doFlip: doFlip, c3Draw: c3D
 
 function init() {
  page = document.getElementById('page');
- document.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (!el || !page.contains(el)) return; var a = A[el.dataset.act]; if (!a) return; if (el.tagName === 'SELECT') return; ac(); a(el); });
+ document.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (!el || !(page.contains(el) || el.closest('#pencilbtn, #scribbar'))) return; var a = A[el.dataset.act]; if (!a) return; if (el.tagName === 'SELECT') return; ac(); a(el); });
  document.addEventListener('keydown', function (e) { if (G && !G.solved && G.q && (G.q.type === 'cube3d' || G.q.type === 'targetRect')) { if (/^[0-9]$/.test(e.key)) { if (G.input.length < 7) { G.input += e.key; var ip = $('#inp'); if (ip) ip.textContent = G.input; } e.preventDefault(); return; } if (e.key === 'Backspace') { G.input = G.input.slice(0, -1); var ip2 = $('#inp'); if (ip2) ip2.textContent = G.input; e.preventDefault(); return; } if (e.key === 'Enter') { if (G.q.type === 'cube3d') A.c3sub(); else A.trsub(); e.preventDefault(); return; } } if (!G || !G.mz) return; var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (m) { move(m[0], m[1]); e.preventDefault(); } });
  var sx, sy; document.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
  document.addEventListener('touchend', function (e) { if (!G || !G.mz || G.solved || !e.target.closest('#mz')) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1); });
