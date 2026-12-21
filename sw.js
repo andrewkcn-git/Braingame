@@ -1,5 +1,5 @@
 /* Brain Games — lightweight offline service worker */
-const CACHE_NAME = 'brain-games-v7';
+const CACHE_NAME = 'brain-games-v8';
 const SHELL = [
   './',
   './index.html',
