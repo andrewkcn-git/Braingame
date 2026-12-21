@@ -91,7 +91,7 @@ h1{font-family:Lucky,Hand,cursive;font-weight:400;font-size:44px;letter-spacing:
     <span class="age">Primary &amp; Secondary · P1–Sec 3</span>
     <span class="name">Brain Game</span>
     <span class="desc">1,233 levels · Brain Teasers, Maths, Physics, Science, English &amp; 华文</span>
-    <span class="prog" id="prog-brain"><span class="prow"><span class="who" id="who-brain"></span><span class="cnt" id="cnt-brain">0 / 1,197 solved · Ready to start!</span></span><span class="bar"><i id="bar-brain"></i></span></span>
+    <span class="prog" id="prog-brain"><span class="prow"><span class="who" id="who-brain"></span><span class="cnt" id="cnt-brain">0 / 1,233 solved · Ready to start!</span></span><span class="bar"><i id="bar-brain"></i></span></span>
     <span class="play">Play ▶</span>
    </a>
   </div>
@@ -103,7 +103,7 @@ h1{font-family:Lucky,Hand,cursive;font-weight:400;font-size:44px;letter-spacing:
 (function () {
   var GAMES = [
     { id: 'little', key: 'littleNotebook.v1', total: 590 },
-    { id: 'brain', key: 'brainNotebook.v1', total: 1197 }
+    { id: 'brain', key: 'brainNotebook.v1', total: 1233 }
   ];
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function read(key) { try { var o = JSON.parse(localStorage.getItem(key)); return o && Array.isArray(o.profiles) ? o : null; } catch (e) { return null; } }
