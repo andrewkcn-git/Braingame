@@ -268,6 +268,40 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 .bstickers span{aspect-ratio:1;border-radius:50%;background:#eee8dc;display:flex;align-items:center;justify-content:center;font-size:28px;color:#bdb3a3;font-weight:700}
 .bstickers .got{background:#fff1b8;border:2px solid #f0c64a}
 
+/* Devil's Plan Brain Teasers (targetRect, cube3d, loopFence) */
+.tr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 6px}
+.tr-hdr{display:flex;align-items:center;justify-content:center;gap:8px}
+.tr-badge{display:inline-flex;align-items:center;gap:6px;background:#228be6;color:#fff;font-family:Lucky,Clear,sans-serif;font-size:17px;letter-spacing:.5px;padding:5px 16px;border-radius:999px;border:2.5px solid #183a66;box-shadow:0 3px 0 #183a66}
+.tr-badge b{font-size:21px;background:#fff;color:#1864ab;padding:1px 9px;border-radius:999px}
+.tr-grid{display:grid;gap:4px;width:100%;max-width:305px;padding:8px;background:#f0f4fa;border:2.5px solid #2b3a4a;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.tr-grid.sm6{max-width:305px;gap:3px;padding:6px}
+.tr-grid.sm7{max-width:330px;gap:3px;padding:5px}
+.tr-grid.sm8{max-width:348px;gap:2px;padding:4px}
+.tr-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:Clear,Hand,sans-serif;font-weight:700;font-size:20px;color:#1f2937;background:#fff;border:2px solid #94a3b8;border-radius:8px;cursor:pointer;padding:0;transition:background .1s,border-color .1s,transform .08s}
+.tr-grid.sm6 .tr-cell{font-size:17px;border-radius:7px}
+.tr-grid.sm7 .tr-cell{font-size:15px;border-radius:6px}
+.tr-grid.sm8 .tr-cell{font-size:14px;border-radius:5px}
+.tr-cell.neg{color:#c92a2a;background:#fff5f5}
+.tr-cell.zblank{background:#f8fafc;border-color:#cbd5e1}
+.tr-cell.cut{background:transparent;border:2px dashed rgba(148,163,184,0.35);pointer-events:none}
+.tr-cell.anc{background:#dbeafe;border-color:#2563eb;box-shadow:inset 0 0 0 2px #2563eb}
+.tr-cell.sel{background:#bfdbfe;border-color:#1d4ed8;color:#0f172a;transform:scale(0.97)}
+.tr-cell.sel.neg{background:#fecdd3;border-color:#be123c;color:#881337}
+.tr-cell.good{background:#b2f2bb!important;border-color:#2b8a3e!important;color:#1b4332!important}
+.tr-cell.bad{background:#ffc9c9!important;border-color:#e03131!important;color:#7f1d1d!important}
+
+.c3-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px 0 4px}
+.c3-cv{width:100%;max-width:350px;height:235px;border-radius:16px;border:2.5px solid #2b3a4a;touch-action:none;cursor:grab;display:block;box-shadow:0 4px 10px rgba(0,0,0,0.08)}
+.c3-cv:active{cursor:grabbing}
+.c3-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;max-width:360px}
+.c3-btn{font-family:Clear,Hand,sans-serif;font-weight:700;font-size:13px;padding:6px 10px;border-radius:10px;border:2px solid #2b3a4a;background:#fffdf5;color:#1f2937;cursor:pointer;box-shadow:0 2px 0 #2b3a4a}
+.c3-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #2b3a4a}
+
+.lf-wrap{display:flex;justify-content:center;margin:2px 0}
+.lf-svg{width:100%;max-width:330px;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.lf-clue{font-family:Lucky,Clear,sans-serif;fill:#2b2b2b;pointer-events:none}
+.lf-clue.bad{fill:#e03131}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f6c945">
@@ -4807,6 +4841,23 @@ BN_ENH.apply();
     q.ff = { img: IMG[e[1]], alt: 'Edison Science Fun Fact comic', text: e[4] };
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* Brain Notebook — Devil's Plan Season 3 inspired Brain Teasers (36 levels: dp-1 … dp-36).
+   Loaded AFTER ext-final.js so all 130 existing Brain Teasers levels stay 100% untouched in id, pos, order, text, and answer. */
+(function (root) {
+  var D = root.BN_DATA;
+  var existingBrain = D.qs.filter(function (q) { return q.cat === 'brain'; }).length;
+  var LEVELS = [{"stage":"P3","d":1,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>10</b>. Drag across cells (or tap two opposite corners), then tap Submit.","targetRect":{"target":10,"blankZero":false,"grid":[[2,3,1,4],[1,4,2,3],[5,2,3,1],[3,1,4,2]],"sample":[0,0,0,3],"totalValid":12},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>10</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>1</b> and ends at row <b>1</b>, column <b>4</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>10</b> is accepted.","For example, the rectangle from row 1, col 1 to row 1, col 4 sums to <b>10</b>.","There are <b>12</b> different valid rectangles hidden on this board!"]},{"stage":"P3","d":1,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[2,1,0],[2,1,1],[3,1,0]],"palette":"blue","ans":11},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>7 + 3 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>7 + 3 + 1 = 11</b> cubes.","You can also sum row by row: 3 + 4 + 4 = <b>11</b>."]},{"stage":"P3","d":1,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":3,"cols":3,"clues":[[2,null,2],[2,null,2],[2,null,2]],"solH":[[1,1,0],[0,0,1],[1,0,0],[0,1,1]],"solV":[[1,0,1,0],[1,0,0,1],[0,1,0,1]],"edges":12},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 3×3 board uses <b>12</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"P3","d":1,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>12</b>. Drag across cells (or tap two opposite corners), then tap Submit.","targetRect":{"target":12,"blankZero":false,"grid":[[3,1,4,2,5],[2,5,1,3,2],[4,2,3,1,4],[1,3,2,6,1]],"sample":[0,1,0,4],"totalValid":8},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>12</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>2</b> and ends at row <b>1</b>, column <b>5</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>12</b> is accepted.","For example, the rectangle from row 1, col 2 to row 1, col 5 sums to <b>12</b>.","There are <b>8</b> different valid rectangles hidden on this board!"]},{"stage":"P3","d":1,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[3,2,1],[2,1,1],[2,1,1]],"palette":"teal","ans":14},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>9 + 4 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>9 + 4 + 1 = 14</b> cubes.","You can also sum row by row: 6 + 4 + 4 = <b>14</b>."]},{"stage":"P3","d":1,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":3,"cols":3,"clues":[[3,null,1],[2,null,2],[1,null,3]],"solH":[[1,0,0],[0,1,1],[1,1,0],[0,0,1]],"solV":[[1,1,0,0],[1,0,0,1],[0,0,1,1]],"edges":12},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 3×3 board uses <b>12</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"P4","d":1,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>15</b>. Drag across cells (or tap two opposite corners), then tap Submit. Blank squares count as <b>0</b>.","targetRect":{"target":15,"blankZero":true,"grid":[[4,0,5,2,3],[2,6,0,4,1],[0,3,5,0,4],[5,1,2,6,0],[3,0,4,1,5]],"sample":[0,2,1,4],"totalValid":5},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>15</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>3</b> and ends at row <b>2</b>, column <b>5</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>15</b> is accepted.","For example, the rectangle from row 1, col 3 to row 2, col 5 sums to <b>15</b>.","There are <b>5</b> different valid rectangles hidden on this board!"]},{"stage":"P4","d":1,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[3,2,1],[2,3,1],[1,2,2]],"palette":"gold","ans":17},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>9 + 6 + 2</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>9 + 6 + 2 = 17</b> cubes.","You can also sum row by row: 6 + 6 + 5 = <b>17</b>."]},{"stage":"P4","d":1,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":4,"cols":4,"clues":[[2,2,null,0],[2,null,2,null],[null,2,null,2],[0,null,2,2]],"solH":[[1,1,0,0],[0,0,1,0],[1,0,0,1],[0,1,0,0],[0,0,1,1]],"solV":[[1,0,1,0,0],[1,0,0,1,0],[0,1,0,0,1],[0,0,1,0,1]],"edges":16},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 4×4 board uses <b>16</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"P4","d":1,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>18</b>. Drag across cells (or tap two opposite corners), then tap Submit. Your rectangle cannot cross missing cutout spaces.","targetRect":{"target":18,"blankZero":false,"grid":[[null,5,3,4,null],[4,2,6,1,5],[3,7,2,5,2],[6,1,4,3,4],[null,4,5,2,null]],"sample":[1,0,1,4],"totalValid":2},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>18</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>2</b>, column <b>1</b> and ends at row <b>2</b>, column <b>5</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>18</b> is accepted.","For example, the rectangle from row 2, col 1 to row 2, col 5 sums to <b>18</b>.","There are <b>2</b> different valid rectangles hidden on this board!"]},{"stage":"P4","d":1,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[3,2,2,1],[2,1,2,1],[3,1,1,1],[2,0,0,0]],"palette":"coral","ans":22},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>13 + 7 + 2</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>13 + 7 + 2 = 22</b> cubes.","You can also sum row by row: 8 + 6 + 6 + 2 = <b>22</b>."]},{"stage":"P4","d":1,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":4,"cols":4,"clues":[[2,null,3,1],[2,null,null,1],[null,3,null,2],[2,null,null,2]],"solH":[[1,1,1,0],[0,1,1,0],[0,0,1,1],[0,1,0,0],[1,1,1,1]],"solV":[[1,0,0,1,0],[1,1,0,0,0],[1,1,1,0,1],[1,0,0,0,1]],"edges":22},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 4×4 board uses <b>22</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"P5","d":2,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>20</b>. Drag across cells (or tap two opposite corners), then tap Submit. Your rectangle cannot cross missing cutout spaces.","targetRect":{"target":20,"blankZero":false,"grid":[[null,4,3,5,2,null],[3,6,2,4,5,1],[5,1,7,3,2,4],[2,4,3,6,1,5],[null,5,4,2,3,null]],"sample":[0,1,4,1],"totalValid":3},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>20</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>2</b> and ends at row <b>5</b>, column <b>2</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>20</b> is accepted.","For example, the rectangle from row 1, col 2 to row 5, col 2 sums to <b>20</b>.","There are <b>3</b> different valid rectangles hidden on this board!"]},{"stage":"P5","d":2,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[4,2,1,3],[2,1,1,2],[1,2,2,1],[1,1,1,1]],"palette":"blue","ans":26},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>16 + 7 + 2 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>16 + 7 + 2 + 1 = 26</b> cubes.","You can also sum row by row: 10 + 6 + 6 + 4 = <b>26</b>."]},{"stage":"P5","d":2,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":4,"cols":4,"clues":[[3,null,null,2],[2,null,3,2],[2,null,null,2],[3,2,null,1]],"solH":[[1,1,1,1],[1,1,1,0],[1,1,1,0],[0,1,1,1],[1,0,0,0]],"solV":[[1,0,0,0,1],[0,0,0,1,1],[1,0,0,0,1],[1,1,0,0,0]],"edges":22},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 4×4 board uses <b>22</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"P5","d":2,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>13</b>. Drag across cells (or tap two opposite corners), then tap Submit. Blank squares count as <b>0</b>.","targetRect":{"target":13,"blankZero":true,"grid":[[1,0,1,1,0,1,1],[1,1,1,0,1,1,0],[0,1,1,1,1,0,1],[1,1,0,1,1,1,1],[1,0,1,1,0,1,1],[0,1,1,1,1,1,0],[1,1,0,1,0,1,1]],"sample":[0,0,2,5],"totalValid":14},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>13</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>1</b> and ends at row <b>3</b>, column <b>6</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>13</b> is accepted.","For example, the rectangle from row 1, col 1 to row 3, col 6 sums to <b>13</b>.","There are <b>14</b> different valid rectangles hidden on this board!"]},{"stage":"P5","d":2,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[4,3,2,1],[3,2,2,1],[2,2,1,1],[1,2,2,1]],"palette":"teal","ans":30},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>16 + 10 + 3 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>16 + 10 + 3 + 1 = 30</b> cubes.","You can also sum row by row: 10 + 8 + 6 + 6 = <b>30</b>."]},{"stage":"P5","d":2,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":4,"cols":4,"clues":[[null,2,2,2],[2,null,null,2],[2,null,2,2],[2,3,null,null]],"solH":[[0,1,1,0],[1,0,0,1],[0,1,1,0],[0,1,0,0],[1,1,0,1]],"solV":[[0,1,0,1,0],[1,0,0,0,1],[1,1,0,1,1],[1,0,1,1,1]],"edges":22},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 4×4 board uses <b>22</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"P6","d":3,"type":"targetRect","ch":0,"q":"Find any rectangle or square of numbers that adds up to <b>24</b>. Drag across cells (or tap two opposite corners), then tap Submit. Your rectangle cannot cross missing cutout spaces.","targetRect":{"target":24,"blankZero":false,"grid":[[null,6,4,5,3,null],[5,2,7,1,6,4],[3,8,2,5,4,2],[4,1,6,3,7,5],[2,5,3,8,1,4],[null,3,5,2,6,null]],"sample":[0,2,2,3],"totalValid":7},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>24</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>3</b> and ends at row <b>3</b>, column <b>4</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>24</b> is accepted.","For example, the rectangle from row 1, col 3 to row 3, col 4 sums to <b>24</b>.","There are <b>7</b> different valid rectangles hidden on this board!"]},{"stage":"P6","d":3,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[4,3,2,2,1],[3,2,1,2,1],[2,3,2,1,1],[1,2,2,1,0]],"palette":"gold","ans":36},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>19 + 12 + 4 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>19 + 12 + 4 + 1 = 36</b> cubes.","You can also sum row by row: 12 + 9 + 9 + 6 = <b>36</b>."]},{"stage":"P6","d":3,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":5,"cols":5,"clues":[[2,null,3,null,2],[2,1,null,1,2],[null,3,null,3,null],[1,2,null,2,1],[1,null,3,null,1]],"solH":[[1,1,0,1,1],[0,0,1,0,0],[1,1,0,1,1],[0,1,0,1,0],[0,0,1,0,0],[0,1,0,1,0]],"solV":[[1,0,1,1,0,1],[1,0,0,0,0,1],[0,0,1,1,0,0],[0,1,0,0,1,0],[0,1,1,1,1,0]],"edges":28},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 5×5 board uses <b>28</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"Sec 2-3","d":5,"type":"targetRect","ch":1,"q":"Find any rectangle or square of numbers that adds up to <b>6</b>. Drag across cells (or tap two opposite corners), then tap Submit. Blank squares count as <b>0</b>.","targetRect":{"target":6,"blankZero":true,"grid":[[0,2,0,0,1,0,3,0],[1,0,0,2,0,1,0,0],[0,0,3,0,0,0,2,1],[2,0,0,1,2,0,0,0],[0,1,0,0,0,3,0,2],[0,0,2,1,0,0,1,0],[3,0,0,0,2,0,0,1],[0,1,0,2,0,1,0,0]],"sample":[0,0,0,6],"totalValid":98},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>6</b> wins!","Try scanning one row or a 2×2 block at a time in your head and adjusting by adding or dropping a row or column.","One valid rectangle starts at row <b>1</b>, column <b>1</b> and ends at row <b>1</b>, column <b>7</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>6</b> is accepted.","For example, the rectangle from row 1, col 1 to row 1, col 7 sums to <b>6</b>.","There are <b>98</b> different valid rectangles hidden on this board!"]},{"stage":"P6","d":3,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[4,2,3,2,1],[2,3,2,1,1],[3,1,2,2,1],[2,1,1,2,1],[1,1,1,1,1]],"palette":"coral","ans":42},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>25 + 12 + 4 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>25 + 12 + 4 + 1 = 42</b> cubes.","You can also sum row by row: 12 + 9 + 9 + 7 + 5 = <b>42</b>."]},{"stage":"P6","d":3,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":5,"cols":5,"clues":[[3,null,2,null,2],[2,null,null,3,2],[2,null,2,2,2],[2,null,2,null,1],[2,null,2,3,null]],"solH":[[1,1,1,1,1],[1,1,1,1,0],[1,1,1,1,0],[0,1,1,1,1],[0,1,1,1,0],[1,1,1,1,0]],"solV":[[1,0,0,0,0,1],[0,0,0,0,1,1],[1,0,0,0,0,1],[1,1,0,0,0,0],[1,0,0,0,1,0]],"edges":34},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 5×5 board uses <b>34</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"Sec 2-3","d":5,"type":"targetRect","ch":1,"q":"Find any rectangle or square of numbers that adds up to <b>0</b>. Drag across cells (or tap two opposite corners), then tap Submit. Watch out for <b>negative numbers</b>!","targetRect":{"target":0,"blankZero":false,"grid":[[4,-2,3,-5],[-3,5,-1,2],[2,-4,6,-3]],"sample":[0,0,0,3],"totalValid":2},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>0</b> wins!","Try scanning one row or a 2×2 block at a time in your head, pairing positive and negative numbers to cancel out.","One valid rectangle starts at row <b>1</b>, column <b>1</b> and ends at row <b>1</b>, column <b>4</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>0</b> is accepted.","For example, the rectangle from row 1, col 1 to row 1, col 4 sums to <b>0</b>.","There are <b>2</b> different valid rectangles hidden on this board!"]},{"stage":"Sec 1","d":4,"type":"cube3d","ch":0,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[4,3,2,2,1],[3,3,2,1,2],[2,2,3,2,1],[2,1,2,2,1],[1,1,1,2,1]],"palette":"blue","ans":47},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>25 + 16 + 5 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>25 + 16 + 5 + 1 = 47</b> cubes.","You can also sum row by row: 12 + 11 + 10 + 8 + 6 = <b>47</b>."]},{"stage":"Sec 1","d":4,"type":"loopFence","ch":0,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":5,"cols":5,"clues":[[2,2,null,3,1],[2,null,2,null,1],[2,null,null,null,2],[2,null,1,0,2],[null,2,2,null,2]],"solH":[[0,1,1,1,0],[1,0,1,1,0],[0,1,0,1,1],[0,1,1,0,0],[1,1,0,0,1],[0,0,1,1,0]],"solV":[[0,1,0,0,1,0],[1,0,1,0,0,0],[1,1,0,1,0,1],[1,0,0,0,0,1],[0,0,1,0,1,0]],"edges":28},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 5×5 board uses <b>28</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"Sec 2-3","d":5,"type":"targetRect","ch":1,"q":"Find any rectangle or square of numbers that adds up to <b>0</b>. Drag across cells (or tap two opposite corners), then tap Submit. Your rectangle cannot cross missing cutout spaces. Watch out for <b>negative numbers</b>!","targetRect":{"target":0,"blankZero":false,"grid":[[null,5,-3,4,null],[-4,2,6,-7,3],[3,-6,1,5,-2],[null,4,-5,2,null]],"sample":[0,2,1,3],"totalValid":6},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>0</b> wins!","Try scanning one row or a 2×2 block at a time in your head, pairing positive and negative numbers to cancel out.","One valid rectangle starts at row <b>1</b>, column <b>3</b> and ends at row <b>2</b>, column <b>4</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>0</b> is accepted.","For example, the rectangle from row 1, col 3 to row 2, col 4 sums to <b>0</b>.","There are <b>6</b> different valid rectangles hidden on this board!"]},{"stage":"Sec 2-3","d":5,"type":"cube3d","ch":1,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[5,3,2,3,2],[3,2,1,2,3],[4,2,2,1,2],[2,3,1,2,1],[2,1,2,2,2]],"palette":"teal","ans":55},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>25 + 20 + 7 + 2 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>25 + 20 + 7 + 2 + 1 = 55</b> cubes.","You can also sum row by row: 15 + 11 + 11 + 9 + 9 = <b>55</b>."]},{"stage":"Sec 2-3","d":5,"type":"loopFence","ch":1,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":5,"cols":5,"clues":[[2,null,null,3,2],[2,null,null,null,2],[2,null,2,3,2],[null,3,1,null,2],[3,null,2,2,null]],"solH":[[1,1,0,1,1],[0,1,0,1,0],[0,1,1,0,0],[1,1,0,1,0],[1,1,0,1,1],[1,1,1,0,0]],"solV":[[1,0,1,1,0,1],[1,1,0,0,1,1],[1,0,0,1,1,1],[0,0,1,0,0,1],[1,0,0,1,0,0]],"edges":34},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 5×5 board uses <b>34</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"Sec 2-3","d":5,"type":"targetRect","ch":1,"q":"Find any rectangle or square of numbers that adds up to <b>-5</b>. Drag across cells (or tap two opposite corners), then tap Submit. Watch out for <b>negative numbers</b>!","targetRect":{"target":-5,"blankZero":false,"grid":[[3,-4,2,-3,1],[-2,5,-6,2,-4],[4,-3,1,-2,3],[-1,2,-4,3,-2],[2,-6,3,-1,-3]],"sample":[0,1,0,3],"totalValid":16},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>-5</b> wins!","Try scanning one row or a 2×2 block at a time in your head, pairing positive and negative numbers to cancel out.","One valid rectangle starts at row <b>1</b>, column <b>2</b> and ends at row <b>1</b>, column <b>4</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>-5</b> is accepted.","For example, the rectangle from row 1, col 2 to row 1, col 4 sums to <b>-5</b>.","There are <b>16</b> different valid rectangles hidden on this board!"]},{"stage":"Sec 2-3","d":5,"type":"cube3d","ch":1,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[5,4,3,2,2,1],[3,3,2,2,1,2],[4,2,2,3,2,1],[2,2,1,2,2,1],[1,2,2,1,2,1]],"palette":"coral","ans":63},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>30 + 22 + 7 + 3 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>30 + 22 + 7 + 3 + 1 = 63</b> cubes.","You can also sum row by row: 17 + 13 + 14 + 10 + 9 = <b>63</b>."]},{"stage":"Sec 2-3","d":5,"type":"loopFence","ch":1,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":6,"cols":6,"clues":[[3,null,2,2,null,0],[2,null,3,null,2,1],[2,null,null,null,2,1],[2,null,2,2,null,1],[null,2,1,null,2,2],[null,2,2,2,null,null]],"solH":[[1,1,1,1,0,0],[1,1,1,0,1,0],[1,1,1,0,0,0],[0,1,1,1,1,0],[0,1,1,1,1,1],[1,1,0,0,1,0],[0,0,1,1,0,1]],"solV":[[1,0,0,0,1,0,0],[0,0,0,1,0,1,0],[1,0,0,0,0,1,0],[1,1,0,0,0,0,0],[1,0,0,0,0,0,1],[0,0,1,0,1,1,1]],"edges":40},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 6×6 board uses <b>40</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]},{"stage":"Sec 2-3","d":5,"type":"targetRect","ch":1,"q":"Find any rectangle or square of numbers that adds up to <b>30</b>. Drag across cells (or tap two opposite corners), then tap Submit. Blank squares count as <b>0</b>. Your rectangle cannot cross missing cutout spaces. Watch out for <b>negative numbers</b>!","targetRect":{"target":30,"blankZero":true,"grid":[[null,7,0,5,8,null],[6,-2,9,4,0,5],[0,8,3,-1,7,4],[5,4,0,6,2,9],[7,-3,6,5,8,0],[null,5,4,0,6,null]],"sample":[1,2,3,4],"totalValid":6},"h":["A rectangle can be tall, wide, a single row/column of 2+ cells, or a square — any valid rectangle summing to <b>30</b> wins!","Try scanning one row or a 2×2 block at a time in your head, pairing positive and negative numbers to cancel out.","One valid rectangle starts at row <b>2</b>, column <b>3</b> and ends at row <b>4</b>, column <b>5</b>."],"m":["Any axis-aligned rectangle or square (at least 2 cells, with no cutout gaps) whose numbers add up to <b>30</b> is accepted.","For example, the rectangle from row 2, col 3 to row 4, col 5 sums to <b>30</b>.","There are <b>6</b> different valid rectangles hidden on this board!"]},{"stage":"Sec 2-3","d":5,"type":"cube3d","ch":1,"q":"How many <b>unit cubes</b> make up this 3D figure? Drag to rotate it and check for hidden cubes behind — nothing is floating!","cube3d":{"heights":[[5,4,3,3,2,1],[4,3,3,2,2,1],[3,4,2,2,3,1],[3,2,2,3,2,1],[2,2,3,2,1,1],[1,2,1,2,1,1]],"palette":"gold","ans":80},"h":["Drag the 3D shape (or tap <b>⟲ Turn Left</b> / <b>⟳ Turn Right</b>) to see behind the tallest towers — there are hidden cubes tucked in the back!","Tap <b>Top View</b> to see the whole base footprint cleanly, then count layer by layer from bottom to top.","From the bottom layer up, the layers have: <b>36 + 26 + 13 + 4 + 1</b> cubes."],"m":["Rotating the figure reveals every hidden column (nothing floats, so every cube rests on the ground or on a cube below it).","Counting layer by layer from bottom to top: <b>36 + 26 + 13 + 4 + 1 = 80</b> cubes.","You can also sum row by row: 18 + 15 + 15 + 13 + 11 + 8 = <b>80</b>."]},{"stage":"Sec 2-3","d":5,"type":"loopFence","ch":1,"q":"Build <b>one single closed fence loop</b>! Tap between dots to add or remove a green fence. Each number tells how many fences touch that square.","loopFence":{"rows":6,"cols":6,"clues":[[null,2,null,2,2,null],[2,2,null,null,3,2],[2,null,null,2,2,null],[2,null,1,2,null,2],[2,null,2,null,2,2],[null,3,1,null,2,3]],"solH":[[0,1,1,1,1,1],[0,0,1,1,1,0],[1,0,0,1,1,0],[0,1,0,0,1,1],[0,1,0,0,1,1],[1,0,0,1,1,0],[0,1,0,0,0,1]],"solV":[[0,1,0,0,0,0,1],[0,1,1,0,0,1,1],[1,0,1,1,0,0,1],[1,1,0,1,1,0,0],[1,0,1,1,0,0,1],[0,1,1,0,0,1,1]],"edges":44},"h":["Start with any <b>0</b> (no fences around it!) and any <b>3</b> (needs 3 of its 4 sides fenced).","Every dot the fence visits must have <b>2</b> fences meeting it — no loose ends, no T-junctions, and no separate loops!","One complete loop on this 6×6 board uses <b>44</b> fences in total."],"m":["Every numbered square must have that exact count of green fences on its 4 sides.","All placed fences must connect into <b>one single closed loop</b> with no loose ends, branches, or extra rings.","Any valid single loop that satisfies every numbered square is accepted!"]}];
+  LEVELS.forEach(function (lv, idx) {
+    lv.cat = 'brain';
+    lv.n = existingBrain + idx + 1;
+    lv.pos = existingBrain + idx + 1;
+    lv.id = 'dp-' + (idx + 1);
+    lv.k = 9;
+    lv.nw = 1;
+    D.qs.push(lv);
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
 </script><script>(function () {
 'use strict';
 var D = window.BN_DATA, L = window.BN_LOGIC, KEY = 'brainNotebook.v1';
@@ -4817,7 +4868,7 @@ var COST = { hint: [5, 10, 15], answer: 30 }, STAGECOL = ['', '#3cc46b', '#16a5a
 var STAGES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'Sec 1', 'Sec 2-3'], GRADES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 function srank(st) { return STAGES.indexOf(st); }
 function gkey(st) { return /^Sec/.test(st) ? 'Sec' : st; }
-function catRange(cat) { var l = BY[cat]; if (!l.length) return ''; var a = l[0].stage, b = l[l.length - 1].stage; return a + ' → ' + (b === 'Sec 2-3' ? 'Sec 3' : b); }
+function catRange(cat) { var l = BY[cat]; if (!l.length) return ''; var a = l[0].stage, b = l[0].stage; l.forEach(function (q) { if (srank(q.stage) < srank(a)) a = q.stage; if (srank(q.stage) > srank(b)) b = q.stage; }); return a + ' → ' + (b === 'Sec 2-3' ? 'Sec 3' : b); }
 function catGrades(cat) { var o = []; BY[cat].forEach(function (q) { var k = gkey(q.stage); if (o.indexOf(k) < 0) o.push(k); }); return o; }
 /* index of the first level at (or above) the player's grade: everything before it is open, and it is open too */
 function gradeStart(cat) { var p = P(), g = p && p.settings.grade; if (!g || g === 'All') return 0; var l = BY[cat], r = srank(g); for (var i = 0; i < l.length; i++) if (srank(l[i].stage) >= r) return i; return 0; }
@@ -5658,12 +5709,457 @@ PLAYANS.flip = function () { return 'Turn the timer upside down (drag it round w
 /* shrink the picture so it always fits above the buttons (small phones) */
 function playFit() { var s = page.querySelector('#stage svg.pfig'), a = $('#answer'); if (!s || !a) return; s.style.maxWidth = ''; var vb = s.viewBox.baseVal, r = s.getBoundingClientRect(), ar = a.getBoundingClientRect(), avail = ar.top - r.top - 8; if (avail > 100 && avail < r.height) s.style.maxWidth = Math.floor(avail * vb.width / vb.height) + 'px'; }
 window.addEventListener('resize', function () { if (G && G.q && PLAYT[G.q.type]) playFit(); });
-window.BN_PLAY = { playFit: playFit, doDrop: doDrop, doFlip: doFlip };
+
+/* ===== Devil's Plan Brain Teasers: targetRect, cube3d, loopFence ===== */
+
+/* ----- Game 1: Target Sum Rectangles & Squares ----- */
+function trBox(a, b) {
+ if (!a) return null;
+ var r1 = Math.min(a[0], b ? b[0] : a[0]), r2 = Math.max(a[0], b ? b[0] : a[0]);
+ var c1 = Math.min(a[1], b ? b[1] : a[1]), c2 = Math.max(a[1], b ? b[1] : a[1]);
+ return [r1, c1, r2, c2];
+}
+function trRenderSel(flashCls) {
+ var tr = G && G.tr; if (!tr) return;
+ var box = trBox(tr.a, tr.b), cells = page.querySelectorAll('#trgrid .tr-cell');
+ Array.prototype.forEach.call(cells, function (el) {
+  var r = +el.dataset.r, c = +el.dataset.c;
+  var inBox = box && r >= box[0] && r <= box[2] && c >= box[1] && c <= box[3];
+  var isAnc = tr.a && !tr.b && tr.a[0] === r && tr.a[1] === c;
+  el.classList.toggle('sel', !!inBox);
+  el.classList.toggle('anc', !!isAnc);
+  if (flashCls) el.classList.toggle(flashCls, !!inBox);
+  else { el.classList.remove('good'); el.classList.remove('bad'); }
+ });
+ var st = $('#trstat');
+ if (st) {
+  if (!box) st.textContent = 'Drag across cells or tap two opposite corners';
+  else if (tr.a && !tr.b) st.textContent = '1st corner picked — now tap the opposite corner (or drag)';
+  else {
+   var rows = box[2] - box[0] + 1, cols = box[3] - box[1] + 1;
+   st.textContent = 'Selected ' + rows + ' × ' + cols + ' (' + (rows * cols) + ' cells) — tap Submit!';
+  }
+ }
+}
+PLAYT.targetRect = function (q) {
+ var cfg = q.targetRect, g = cfg.grid, R = g.length, C = g[0].length;
+ G.tr = { a: null, b: null, dragging: false, moved: false };
+ var sz = C >= 8 ? ' sm8' : (C >= 7 ? ' sm7' : (C >= 6 ? ' sm6' : ''));
+ var h = '<div class="tr-wrap"><div class="tr-hdr"><span class="tr-badge">TARGET <b>' + cfg.target + '</b></span></div>';
+ h += '<div class="tr-grid' + sz + '" id="trgrid" style="grid-template-columns:repeat(' + C + ',1fr)">';
+ for (var r = 0; r < R; r++) {
+  for (var c = 0; c < C; c++) {
+   var v = g[r][c];
+   if (v === null) {
+    h += '<div class="tr-cell cut" data-r="' + r + '" data-c="' + c + '" aria-hidden="true"></div>';
+   } else {
+    var txt = (cfg.blankZero && v === 0) ? '' : (v < 0 ? '−' + Math.abs(v) : String(v));
+    h += '<button type="button" class="tr-cell' + (v < 0 ? ' neg' : '') + (cfg.blankZero && v === 0 ? ' zblank' : '') + '" data-r="' + r + '" data-c="' + c + '">' + txt + '</button>';
+   }
+  }
+ }
+ h += '</div></div>';
+ var a = '<div class="center"><div class="pstat" id="trstat">Drag across cells or tap two opposite corners</div><div class="row2"><button class="btn grey" data-act="trclear">↺ Clear</button><button class="btn green" data-act="trsub">✓ Submit</button></div></div>';
+ return { h: h, a: a };
+};
+PLAYB.targetRect = function (q) {
+ var grid = $('#trgrid'); if (!grid) return; var gq = G;
+ function cellFromPt(x, y) {
+  var el = document.elementFromPoint(x, y);
+  while (el && el !== grid && (!el.classList || !el.classList.contains('tr-cell'))) el = el.parentNode;
+  if (!el || el === grid || el.classList.contains('cut')) return null;
+  return [+el.dataset.r, +el.dataset.c];
+ }
+ grid.addEventListener('pointerdown', function (e) {
+  if (G !== gq || G.solved) return;
+  var pt = cellFromPt(e.clientX, e.clientY); if (!pt) return;
+  e.preventDefault();
+  var tr = G.tr;
+  tr.down = pt; tr.dragging = true; tr.moved = false;
+  tr.prevA = tr.a; tr.prevB = tr.b;
+  if (tr.a && !tr.b && (tr.a[0] !== pt[0] || tr.a[1] !== pt[1])) {
+   tr.b = pt;
+  } else if (tr.a && !tr.b && tr.a[0] === pt[0] && tr.a[1] === pt[1]) {
+   tr.a = null; tr.b = null;
+  } else {
+   tr.a = pt; tr.b = null;
+  }
+  SFX.tap(); trRenderSel();
+ });
+ grid.addEventListener('pointermove', function (e) {
+  if (G !== gq || G.solved || !G.tr.dragging) return;
+  var pt = cellFromPt(e.clientX, e.clientY); if (!pt) return;
+  var tr = G.tr;
+  if (pt[0] !== tr.down[0] || pt[1] !== tr.down[1]) {
+   tr.moved = true;
+   tr.a = tr.down; tr.b = pt;
+   trRenderSel();
+  }
+ });
+ function endDrag() {
+  if (G !== gq || !G.tr) return;
+  G.tr.dragging = false;
+ }
+ window.addEventListener('pointerup', endDrag);
+ window.addEventListener('pointercancel', endDrag);
+};
+A.trclear = function () {
+ if (!G || G.solved || !G.tr) return;
+ G.tr.a = null; G.tr.b = null; SFX.tap(); trRenderSel();
+};
+A.trsub = function () {
+ if (!G || G.solved || G.q.type !== 'targetRect') return;
+ var cfg = G.q.targetRect, tr = G.tr, box = trBox(tr.a, tr.b);
+ if (!box) { toast('Drag across cells or tap two opposite corners to select a rectangle!', 'think'); return; }
+ var r1 = box[0], c1 = box[1], r2 = box[2], c2 = box[3], count = (r2 - r1 + 1) * (c2 - c1 + 1);
+ if (count < 2) { wrong('Pick a rectangle or square with at least 2 cells!'); return; }
+ var sum = 0;
+ for (var r = r1; r <= r2; r++) {
+  for (var c = c1; c <= c2; c++) {
+   var v = cfg.grid[r][c];
+   if (v === null) {
+    trRenderSel('bad');
+    wrong('Your rectangle crosses a missing cutout space — keep every cell inside the board!');
+    setTimeout(function () { if (G && G.tr) trRenderSel(); }, 600);
+    return;
+   }
+   sum += v;
+  }
+ }
+ if (sum === cfg.target) {
+  trRenderSel('good');
+  correct();
+ } else {
+  trRenderSel('bad');
+  wrong('That rectangle adds up to ' + sum + ', not ' + cfg.target + ' — try another!');
+  setTimeout(function () { if (G && G.tr) trRenderSel(); }, 600);
+ }
+};
+PLAYANS.targetRect = function (q) {
+ var ex = q.targetRect.sample;
+ return 'Row ' + (ex[0] + 1) + ', col ' + (ex[1] + 1) + ' to row ' + (ex[2] + 1) + ', col ' + (ex[3] + 1) + ' (sums to ' + q.targetRect.target + '; ' + q.targetRect.totalValid + ' valid rectangles exist)';
+};
+
+/* ----- Game 2: Rotatable 3D Count the Cubes (Canvas2D painter's algorithm) ----- */
+var C3_PALS = {
+ blue:  { top: '#eef6ff', left: '#7ab8f5', right: '#3b82d6', front: '#5aa0eb', back: '#2d68b8', bottom: '#234f8c', stroke: '#1d3557', bg1: '#f4f8ff', bg2: '#e1edfc' },
+ gold:  { top: '#fff4c2', left: '#f7c948', right: '#d99116', front: '#eab326', back: '#b8760b', bottom: '#8c5806', stroke: '#4a2e05', bg1: '#fffbf0', bg2: '#f9ecc7' },
+ teal:  { top: '#e6fcf5', left: '#63e6be', right: '#12b886', front: '#38d9a9', back: '#0ca678', bottom: '#087f5b', stroke: '#0b4f3a', bg1: '#f1fcf8', bg2: '#d5f5ea' },
+ coral: { top: '#fff0eb', left: '#ff9b7a', right: '#e8593c', front: '#ff7854', back: '#c94328', bottom: '#9c2f1a', stroke: '#4d1910', bg1: '#fff6f3', bg2: '#fde2d9' }
+};
+function c3Draw() {
+ var cv = $('#c3cv'), st = G && G.c3; if (!cv || !st) return;
+ var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ var W = cv.clientWidth || 320, H = cv.clientHeight || 250;
+ if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ var pal = C3_PALS[st.palette] || C3_PALS.blue;
+ var grd = ctx.createLinearGradient(0, 0, 0, H);
+ grd.addColorStop(0, pal.bg1); grd.addColorStop(1, pal.bg2);
+ ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+ var yaw = st.yaw, pitch = st.pitch;
+ var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+ function proj(x, y, z) {
+  var rx = x * cy - z * sy;
+  var rz = x * sy + z * cy;
+  var ry = y * cp - rz * sp;
+  var depth = y * sp + rz * cp;
+  return [rx, ry, depth];
+ }
+ // Camera view direction in world space (points toward viewer, i.e., +depth)
+ var camX = sy * cp, camY = sp, camZ = cy * cp;
+
+ // Compute scale so entire stack fits nicely with margin
+ var span = Math.max(st.rows, st.cols, st.maxH * 1.15) + 1.3;
+ var sc = Math.min(W, H) * 0.78 / span;
+ var ox = W / 2, oy = H * 0.54;
+
+ // Ground shadow ellipse
+ ctx.save();
+ ctx.fillStyle = 'rgba(20, 30, 50, 0.10)';
+ ctx.beginPath();
+ ctx.ellipse(ox, oy + st.maxH * 0.34 * sc + 8, Math.max(st.rows, st.cols) * 0.56 * sc, Math.max(st.rows, st.cols) * 0.24 * sc, 0, 0, Math.PI * 2);
+ ctx.fill();
+ ctx.restore();
+
+ // Sort cubes back-to-front by camera depth
+ var cubes = st.cubes.slice();
+ cubes.sort(function (a, b) {
+  var da = a[0] * camX + a[1] * camY + a[2] * camZ;
+  var db = b[0] * camX + b[1] * camY + b[2] * camZ;
+  return da - db;
+ });
+
+ // 6 faces: normal [nx,ny,nz], 4 corner offsets around cube center, color key
+ var FACES = [
+  { n: [0, 1, 0],  c: 'top',    v: [[-0.5, 0.5,-0.5],[ 0.5, 0.5,-0.5],[ 0.5, 0.5, 0.5],[-0.5, 0.5, 0.5]] },
+  { n: [0,-1, 0],  c: 'bottom', v: [[-0.5,-0.5,-0.5],[-0.5,-0.5, 0.5],[ 0.5,-0.5, 0.5],[ 0.5,-0.5,-0.5]] },
+  { n: [1, 0, 0],  c: 'right',  v: [[ 0.5,-0.5,-0.5],[ 0.5,-0.5, 0.5],[ 0.5, 0.5, 0.5],[ 0.5, 0.5,-0.5]] },
+  { n: [-1, 0, 0], c: 'left',   v: [[-0.5,-0.5,-0.5],[-0.5, 0.5,-0.5],[-0.5, 0.5, 0.5],[-0.5,-0.5, 0.5]] },
+  { n: [0, 0, 1],  c: 'front',  v: [[-0.5,-0.5, 0.5],[ 0.5,-0.5, 0.5],[ 0.5, 0.5, 0.5],[-0.5, 0.5, 0.5]] },
+  { n: [0, 0,-1],  c: 'back',   v: [[-0.5,-0.5,-0.5],[-0.5, 0.5,-0.5],[ 0.5, 0.5,-0.5],[ 0.5,-0.5,-0.5]] }
+ ];
+ ctx.lineJoin = 'round';
+ ctx.lineWidth = Math.max(1.2, Math.min(2.1, sc / 18));
+ ctx.strokeStyle = pal.stroke;
+
+ for (var i = 0; i < cubes.length; i++) {
+  var cb = cubes[i], cx = cb[0], cy0 = cb[1], cz = cb[2];
+  for (var f = 0; f < 6; f++) {
+   var fc = FACES[f], dot = fc.n[0] * camX + fc.n[1] * camY + fc.n[2] * camZ;
+   if (dot <= 0.001) continue;
+   ctx.beginPath();
+   for (var k = 0; k < 4; k++) {
+    var pt = proj(cx + fc.v[k][0], cy0 + fc.v[k][1], cz + fc.v[k][2]);
+    var sx = ox + pt[0] * sc, sy2 = oy - pt[1] * sc;
+    if (k === 0) ctx.moveTo(sx, sy2); else ctx.lineTo(sx, sy2);
+   }
+   ctx.closePath();
+   ctx.fillStyle = pal[fc.c];
+   ctx.fill();
+   ctx.stroke();
+  }
+ }
+ // Subtle drag hint badge in top-right corner
+ ctx.fillStyle = 'rgba(0,0,0,0.45)';
+ ctx.font = 'bold 11px Clear, sans-serif';
+ ctx.textAlign = 'right';
+ ctx.fillText('👆 Drag to rotate 360°', W - 10, 18);
+}
+function c3AnimTo(tyaw, tpitch) {
+ var st = G && G.c3; if (!st) return;
+ var y0 = st.yaw, p0 = st.pitch, t0 = performance.now(), dur = 220;
+ var gq = G;
+ function step(now) {
+  if (G !== gq || !G.c3) return;
+  var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+  st.yaw = y0 + (tyaw - y0) * e;
+  st.pitch = p0 + (tpitch - p0) * e;
+  c3Draw();
+  if (t < 1) requestAnimationFrame(step);
+ }
+ requestAnimationFrame(step);
+}
+PLAYT.cube3d = function (q) {
+ var cfg = q.cube3d, H = cfg.heights, R = H.length, C = H[0].length, cubes = [], maxH = 0;
+ for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) if (H[r][c] > maxH) maxH = H[r][c];
+ var ox = (C - 1) / 2, oz = (R - 1) / 2, oy = (maxH - 1) / 2;
+ for (var r2 = 0; r2 < R; r2++) {
+  for (var c2 = 0; c2 < C; c2++) {
+   for (var y = 0; y < H[r2][c2]; y++) {
+    cubes.push([c2 - ox, y - oy, r2 - oz]);
+   }
+  }
+ }
+ G.c3 = { cubes: cubes, rows: R, cols: C, maxH: maxH, palette: cfg.palette || 'blue', yaw: 0.62, pitch: 0.56, ans: cfg.ans };
+ G.input = '';
+ var h = '<div class="c3-wrap"><canvas class="c3-cv" id="c3cv" aria-label="Rotatable 3D stack of unit cubes"></canvas>' +
+  '<div class="c3-ctrls">' +
+  '<button type="button" class="c3-btn" data-act="c3rot" data-d="-1">⟲ Turn Left</button>' +
+  '<button type="button" class="c3-btn" data-act="c3rot" data-d="1">⟳ Turn Right</button>' +
+  '<button type="button" class="c3-btn" data-act="c3top">⬇ Top View</button>' +
+  '<button type="button" class="c3-btn" data-act="c3reset">↺ Reset</button>' +
+  '</div></div>';
+ var a = '<div class="numrow"><button class="rbtn red" data-act="del" aria-label="backspace">⌫</button><div class="inp" id="inp"></div><button class="rbtn green" data-act="c3sub" aria-label="submit">✓</button></div>' +
+  '<div class="pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (d) { return '<button class="key" data-act="key" data-k="' + d + '">' + d + '</button>'; }).join('') + '</div>';
+ return { h: h, a: a };
+};
+PLAYB.cube3d = function () {
+ var cv = $('#c3cv'); if (!cv) return; var gq = G, dragging = false, lx = 0, ly = 0;
+ c3Draw();
+ cv.addEventListener('pointerdown', function (e) {
+  if (G !== gq) return;
+  e.preventDefault(); dragging = true; lx = e.clientX; ly = e.clientY;
+  try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+ });
+ cv.addEventListener('pointermove', function (e) {
+  if (G !== gq || !dragging || !G.c3) return;
+  var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+  G.c3.yaw -= dx * 0.011;
+  G.c3.pitch = Math.max(0.21, Math.min(1.36, G.c3.pitch + dy * 0.009));
+  c3Draw();
+ });
+ function up() { dragging = false; }
+ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+};
+A.c3rot = function (el) {
+ if (!G || !G.c3) return; SFX.tap();
+ var d = +el.dataset.d;
+ c3AnimTo(G.c3.yaw + d * Math.PI / 4, G.c3.pitch);
+};
+A.c3top = function () {
+ if (!G || !G.c3) return; SFX.tap();
+ c3AnimTo(G.c3.yaw, 1.32);
+};
+A.c3reset = function () {
+ if (!G || !G.c3) return; SFX.tap();
+ c3AnimTo(0.62, 0.56);
+};
+A.c3sub = function () {
+ if (!G || G.solved || G.q.type !== 'cube3d') return;
+ if (!G.input) { toast('Type the number of cubes using the keypad!', 'think'); return; }
+ if (+G.input === G.c3.ans) {
+  correct();
+ } else {
+  wrong('Not quite — try rotating the figure to check for hidden cubes behind!');
+  G.input = ''; var inp = $('#inp'); if (inp) inp.textContent = '';
+ }
+};
+PLAYANS.cube3d = function (q) { return q.cube3d.ans + ' unit cubes'; };
+
+/* ----- Game 3: Interactive Loop Fence (Slitherlink) ----- */
+function lfSvgHtml(cfg, st, badCells) {
+ var R = cfg.rows, C = cfg.cols, pad = 26, step = Math.min(58, Math.floor(270 / Math.max(R, C)));
+ var W = C * step + pad * 2, H = R * step + pad * 2;
+ var badMap = {}; (badCells || []).forEach(function (rc) { badMap[rc[0] + ',' + rc[1]] = 1; });
+ var s = '<svg class="pfig lf-svg" id="lfsvg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Loop Fence puzzle board">';
+ s += '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#fbf5e6" stroke="#b09b73" stroke-width="3"/>';
+ // Clues inside cells
+ for (var r = 0; r < R; r++) {
+  for (var c = 0; c < C; c++) {
+   var cl = cfg.clues[r][c];
+   if (cl !== null && cl !== undefined) {
+    var x = pad + c * step + step / 2, y = pad + r * step + step / 2 + Math.round(step * 0.16);
+    var isBad = !!badMap[r + ',' + c];
+    if (isBad) s += '<circle cx="' + x + '" cy="' + (pad + r * step + step / 2) + '" r="' + Math.round(step * 0.34) + '" fill="#ffe3e3" stroke="#e03131" stroke-width="2"/>';
+    s += '<text class="lf-clue' + (isBad ? ' bad' : '') + '" x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + Math.round(step * 0.46) + '">' + cl + '</text>';
+   }
+  }
+ }
+ // Horizontal edges
+ for (var r2 = 0; r2 <= R; r2++) {
+  for (var c2 = 0; c2 < C; c2++) {
+   var x1 = pad + c2 * step, y1 = pad + r2 * step, x2 = x1 + step, on = !!st.h[r2][c2];
+   if (on) {
+    s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#2b8a3e" stroke-width="8" stroke-linecap="round"/>';
+    s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#51cf66" stroke-width="3" stroke-linecap="round"/>';
+   } else {
+    s += '<line x1="' + (x1 + 7) + '" y1="' + y1 + '" x2="' + (x2 - 7) + '" y2="' + y1 + '" stroke="#cbbca0" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>';
+   }
+   s += '<line class="lf-hit" data-lf="h-' + r2 + '-' + c2 + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="rgba(0,0,0,0.001)" stroke-width="24" pointer-events="stroke" style="cursor:pointer"/>';
+  }
+ }
+ // Vertical edges
+ for (var r3 = 0; r3 < R; r3++) {
+  for (var c3 = 0; c3 <= C; c3++) {
+   var vx = pad + c3 * step, vy1 = pad + r3 * step, vy2 = vy1 + step, von = !!st.v[r3][c3];
+   if (von) {
+    s += '<line x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="#2b8a3e" stroke-width="8" stroke-linecap="round"/>';
+    s += '<line x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="#51cf66" stroke-width="3" stroke-linecap="round"/>';
+   } else {
+    s += '<line x1="' + vx + '" y1="' + (vy1 + 7) + '" x2="' + vx + '" y2="' + (vy2 - 7) + '" stroke="#cbbca0" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>';
+   }
+   s += '<line class="lf-hit" data-lf="v-' + r3 + '-' + c3 + '" x1="' + vx + '" y1="' + vy1 + '" x2="' + vx + '" y2="' + vy2 + '" stroke="rgba(0,0,0,0.001)" stroke-width="24" pointer-events="stroke" style="cursor:pointer"/>';
+  }
+ }
+ // Dots at intersections
+ for (var rd = 0; rd <= R; rd++) {
+  for (var cd = 0; cd <= C; cd++) {
+   s += '<circle cx="' + (pad + cd * step) + '" cy="' + (pad + rd * step) + '" r="4.8" fill="#2b2b2b" pointer-events="none"/>';
+  }
+ }
+ return s + '</svg>';
+}
+function lfCountEdges(st) {
+ var n = 0;
+ st.h.forEach(function (row) { row.forEach(function (v) { if (v) n++; }); });
+ st.v.forEach(function (row) { row.forEach(function (v) { if (v) n++; }); });
+ return n;
+}
+function lfRefresh(badCells) {
+ var wrap = $('#lfwrap'); if (!wrap || !G || !G.lf) return;
+ wrap.innerHTML = lfSvgHtml(G.q.loopFence, G.lf, badCells);
+ pstat('lfstat', 'Fences placed: ' + lfCountEdges(G.lf));
+ playFit();
+}
+function lfValidate(cfg, st) {
+ var R = cfg.rows, C = cfg.cols, bad = [];
+ for (var r = 0; r < R; r++) {
+  for (var c = 0; c < C; c++) {
+   var cl = cfg.clues[r][c];
+   if (cl !== null && cl !== undefined) {
+    var cnt = (st.h[r][c] ? 1 : 0) + (st.h[r + 1][c] ? 1 : 0) + (st.v[r][c] ? 1 : 0) + (st.v[r][c + 1] ? 1 : 0);
+    if (cnt !== cl) bad.push([r, c]);
+   }
+  }
+ }
+ var adj = {}, verts = [], edges = 0;
+ function add(a, b) {
+  if (!adj[a]) { adj[a] = []; verts.push(a); }
+  if (!adj[b]) { adj[b] = []; verts.push(b); }
+  adj[a].push(b); adj[b].push(a);
+ }
+ for (var r2 = 0; r2 <= R; r2++) for (var c2 = 0; c2 < C; c2++) if (st.h[r2][c2]) { edges++; add(r2 + ',' + c2, r2 + ',' + (c2 + 1)); }
+ for (var r3 = 0; r3 < R; r3++) for (var c3 = 0; c3 <= C; c3++) if (st.v[r3][c3]) { edges++; add(r3 + ',' + c3, (r3 + 1) + ',' + c3); }
+ var allDeg2 = edges > 0 && verts.every(function (k) { return adj[k].length === 2; });
+ var connected = false;
+ if (allDeg2) {
+  var seen = {}, q = [verts[0]], nSeen = 1; seen[verts[0]] = 1;
+  while (q.length) {
+   var u = q.shift(), nb = adj[u];
+   for (var i = 0; i < nb.length; i++) if (!seen[nb[i]]) { seen[nb[i]] = 1; nSeen++; q.push(nb[i]); }
+  }
+  connected = (nSeen === verts.length);
+ }
+ return { bad: bad, edges: edges, singleLoop: allDeg2 && connected };
+}
+PLAYT.loopFence = function (q) {
+ var cfg = q.loopFence, R = cfg.rows, C = cfg.cols;
+ var h = [], v = [];
+ for (var r = 0; r <= R; r++) { var row = []; for (var c = 0; c < C; c++) row.push(0); h.push(row); }
+ for (var r2 = 0; r2 < R; r2++) { var row2 = []; for (var c2 = 0; c2 <= C; c2++) row2.push(0); v.push(row2); }
+ G.lf = { h: h, v: v };
+ return {
+  h: '<div class="lf-wrap" id="lfwrap">' + lfSvgHtml(cfg, G.lf) + '</div>',
+  a: '<div class="center"><div class="pstat" id="lfstat">Fences placed: 0</div><div class="row2"><button class="btn grey" data-act="lfclear">↺ Clear</button><button class="btn green" data-act="lfsub">✓ Submit</button></div></div>'
+ };
+};
+PLAYB.loopFence = function () {
+ var wrap = $('#lfwrap'); if (!wrap) return; var gq = G;
+ wrap.addEventListener('click', function (e) {
+  if (G !== gq || G.solved) return;
+  var t = e.target;
+  if (!t || !t.dataset || !t.dataset.lf) return;
+  var parts = t.dataset.lf.split('-'), kind = parts[0], r = +parts[1], c = +parts[2];
+  if (kind === 'h') G.lf.h[r][c] = G.lf.h[r][c] ? 0 : 1;
+  else G.lf.v[r][c] = G.lf.v[r][c] ? 0 : 1;
+  SFX.tap();
+  lfRefresh();
+ });
+};
+A.lfclear = function () {
+ if (!G || G.solved || !G.lf) return;
+ G.lf.h.forEach(function (row) { for (var i = 0; i < row.length; i++) row[i] = 0; });
+ G.lf.v.forEach(function (row) { for (var i = 0; i < row.length; i++) row[i] = 0; });
+ SFX.tap(); lfRefresh();
+};
+A.lfsub = function () {
+ if (!G || G.solved || G.q.type !== 'loopFence') return;
+ var res = lfValidate(G.q.loopFence, G.lf);
+ if (res.edges === 0) { toast('Tap between the dots to place green fences first!', 'think'); return; }
+ if (res.bad.length > 0) {
+  lfRefresh(res.bad);
+  wrong('Check the red numbers — each number shows how many fences touch that square!');
+  setTimeout(function () { if (G && G.lf && !G.solved) lfRefresh(); }, 1200);
+  return;
+ }
+ if (!res.singleLoop) {
+  wrong('All fences must join into one single closed loop with no loose ends, branches, or separate rings!');
+  return;
+ }
+ correct();
+};
+PLAYANS.loopFence = function (q) {
+ return 'One single closed loop (' + q.loopFence.edges + ' fences) matching every numbered square';
+};
+
+window.BN_PLAY = { playFit: playFit, doDrop: doDrop, doFlip: doFlip, c3Draw: c3Draw };
 
 function init() {
  page = document.getElementById('page');
  document.addEventListener('click', function (e) { var el = e.target.closest('[data-act]'); if (!el || !page.contains(el)) return; var a = A[el.dataset.act]; if (!a) return; if (el.tagName === 'SELECT') return; ac(); a(el); });
- document.addEventListener('keydown', function (e) { if (!G || !G.mz) return; var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (m) { move(m[0], m[1]); e.preventDefault(); } });
+ document.addEventListener('keydown', function (e) { if (G && !G.solved && G.q && G.q.type === 'cube3d') { if (/^[0-9]$/.test(e.key)) { if (G.input.length < 7) { G.input += e.key; var ip = $('#inp'); if (ip) ip.textContent = G.input; } e.preventDefault(); return; } if (e.key === 'Backspace') { G.input = G.input.slice(0, -1); var ip2 = $('#inp'); if (ip2) ip2.textContent = G.input; e.preventDefault(); return; } if (e.key === 'Enter') { A.c3sub(); e.preventDefault(); return; } } if (!G || !G.mz) return; var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (m) { move(m[0], m[1]); e.preventDefault(); } });
  var sx, sy; document.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
  document.addEventListener('touchend', function (e) { if (!G || !G.mz || G.solved || !e.target.closest('#mz')) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1); });
  if (P()) home(); else profileScreen();
