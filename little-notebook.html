@@ -1786,7 +1786,32 @@ function clearHl() { if (!page) return; Array.prototype.forEach.call(page.queryS
 function ph(parts) { return (parts || []).map(function (p) { var s = typeof p === 'string' ? p : (p.zh != null ? p.zh : p.t); s = esc(s); return (p && p.zh != null) ? '<span class="zh">' + s + '</span>' : s.replace(/[\u3400-\u9fff\uf900-\ufaff]+/g, function (m) { return '<span class="zh">' + m + '</span>'; }); }).join(''); }
 /* ---------- sound effects ---------- */
 var AC = null;
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') try { AC.resume(); } catch (e) { } return AC; }
+var AUDIO_HIDDEN = false;
+function audioVisible() { try { return document.visibilityState === 'visible' && !document.hidden; } catch (e) { return true; } }
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended' && !AUDIO_HIDDEN) try { AC.resume(); } catch (e) { } return AC; }
+/* 21 Dec 2026: silence all audio/speech when the app is closed, hidden, locked or loses focus; resume the audio engine only when visible again. */
+function audioPauseAll(hard) {
+ AUDIO_HIDDEN = true;
+ try { stopSpeak(); } catch (e) { }
+ try { Array.prototype.forEach.call(document.querySelectorAll('audio'), function (au) { if (!au.paused) au.pause(); }); } catch (e) { }
+ if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { }
+ if (AC) { try { if (hard && AC.close) { var old = AC; AC = null; old.close(); } else if (AC.state === 'running' && AC.suspend) AC.suspend(); } catch (e) { } }
+}
+function audioResumeAll() {
+ if (!audioVisible()) return;
+ AUDIO_HIDDEN = false;
+ if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) { } }
+}
+try {
+ document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' || document.hidden) audioPauseAll(false); else audioResumeAll(); });
+ window.addEventListener('pagehide', function () { audioPauseAll(true); });
+ window.addEventListener('pageshow', function () { audioResumeAll(); });
+ document.addEventListener('freeze', function () { audioPauseAll(false); });
+ document.addEventListener('resume', function () { audioResumeAll(); });
+ window.addEventListener('blur', function () { audioPauseAll(false); });
+ window.addEventListener('focus', function () { audioResumeAll(); });
+ document.addEventListener('pointerdown', function () { if (AUDIO_HIDDEN) audioResumeAll(); }, true);
+} catch (e) { }
 function tone(f, d, type, vol, delay, f2) { if (!S().sfx) return; var c = ac(); if (!c) return; var t0 = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + d + 0.05); }
 var SFX = {
  tap: function () { tone(740, 0.06, 'sine', 0.06); },
