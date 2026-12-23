@@ -338,6 +338,7 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 <meta name="apple-mobile-web-app-title" content="Brain Games">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<style>.stickers span,.bstickers span{position:relative}span.redeemed::after{content:'REDEEMED';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:800 8px system-ui,sans-serif;color:#b3261e;border:2px solid #b3261e;border-radius:4px;background:#fffd;padding:1px 2px}</style>
 </head><body><div id="app"><div class="page" id="page"></div></div>
 <script src="./tracker-config.js"></script><script>/* Brain Notebook — shared puzzle logic (used by the game and by verify.js) */
 (function (root) {
@@ -5035,18 +5036,19 @@ function usageSummary(p, q) {
 var page;
 function $(s) { return page.querySelector(s); }
 function bulbs() { var p = P(); return p ? p.bulbs : 0; }
-/* 20 Dec 2026: sticker book for Brain Notebook — 120 stickers in 6 themed pages of 20, 1 sticker per 30 ⭐, so new stickers keep coming across all 1197 levels. Earned from stars already saved (no new saved data, brainNotebook.v1 unchanged). */
+/* 20 Dec 2026: sticker book for Brain Notebook — 120 stickers in 6 themed pages of 20, 1 sticker per 20 ⭐, so new stickers keep coming across all 1197 levels. Earned from stars already saved (no new saved data, brainNotebook.v1 unchanged). */
 var BSTICK = [], BPAGES = [['🦄', 'Animal friends', '🐶🐱🐰🐻🐹🐭🐮🐷🐵🐔🦉🦇🐊🦈🐳🦭🐡🐢🦎🐍'], ['🍎', 'Yummy treats', '🍎🍌🍇🍊🍉🍓🍒🍑🍍🥝🥕🌽🥦🍅🥔🍞🧀🍩🍪🍫'], ['⚽', 'Games & sports', '⚽🏀🏈🎾🏐🎱🏓🏸🥊🏆🥇🎯🎲🎮🧩🪁🎨🎸🎹🎺'], ['🚀', 'Things that go', '🚗🚕🚌🚓🚑🚒🚜🚲🛵🚂✈️🚀🛸🚁⛵🚢⚓🚦🗺️🌍'], ['🌿', 'Nature & weather', '🌵🌴🌳🌲🍀🍁🌸🌺🌻🌷🌹💐🌞🌙⭐🌈☀️❄️⛄🌊🔥'], ['💎', 'Stars & treasures', '💎👑🎀🧸🪐🍄🔔🎁🏅💖🧃🔮🪄🎩📚🔑💡🧠🎵']];
 BPAGES.forEach(function (pg) { Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(pg[2]), function (x) { return x.segment; }).forEach(function (e) { if (BSTICK.length < 120 && BSTICK.indexOf(e) < 0) BSTICK.push(e); }); });
-var STARS_PER_STICKER = 30;
+var STARS_PER_STICKER = 20;
 function bstickers(p) { return p ? Math.min(BSTICK.length, Math.floor(starsTotal(p) / STARS_PER_STICKER)) : 0; }
+function redeemed(p, g, i) { try { return JSON.parse(localStorage.getItem('brainGames.arcade')).kids[String(p.name).trim().toLowerCase()].red[g].indexOf(i) >= 0 ? ' redeemed' : ''; } catch (e) { return ''; } }
 function stickerBook() {
  var p = P(); if (!p) return; var st = starsTotal(p), n = bstickers(p), per = 20;
  var h = '<button class="rbtn grey close" data-act="close">✕</button><h2>📒 ' + esc(p.name) + '’S STICKERS</h2>';
  h += '<p class="center stprog"><b>' + n + ' / ' + BSTICK.length + ' stickers</b> · ' + st + ' ⭐' + (n < BSTICK.length ? '<br><span class="small">Every ' + STARS_PER_STICKER + ' ⭐ gives a new sticker · ' + ((n + 1) * STARS_PER_STICKER - st) + ' more ⭐ for the next one!</span>' : '<br><span class="small">You collected every sticker! 🎉</span>') + '</p>';
  for (var g = 0; g < BPAGES.length; g++) {
   var a = g * per, b = Math.min(BSTICK.length, a + per), got = Math.max(0, Math.min(b, n) - a);
-  h += '<div class="stpage"><div class="stpt"><span>' + BPAGES[g][0] + ' Page ' + (g + 1) + ' · ' + BPAGES[g][1] + '</span><span class="stc">' + got + ' / ' + (b - a) + '</span></div><div class="bstickers">' + BSTICK.slice(a, b).map(function (e, i) { return '<span class="' + (a + i < n ? 'got' : '') + '">' + (a + i < n ? e : '?') + '</span>'; }).join('') + '</div></div>';
+  h += '<div class="stpage"><div class="stpt"><span>' + BPAGES[g][0] + ' Page ' + (g + 1) + ' · ' + BPAGES[g][1] + '</span><span class="stc">' + got + ' / ' + (b - a) + '</span></div><div class="bstickers">' + BSTICK.slice(a, b).map(function (e, i) { return '<span class="' + (a + i < n ? 'got' + redeemed(p, 'brain', a + i) : '') + '">' + (a + i < n ? e : '?') + '</span>'; }).join('') + '</div></div>';
  }
  modal(h, true);
 }

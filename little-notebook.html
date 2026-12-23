@@ -328,6 +328,7 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe0c2;box-shadow:0 4px
 <meta name="apple-mobile-web-app-title" content="Brain Games">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<style>.stickers span,.bstickers span{position:relative}span.redeemed::after{content:'REDEEMED';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:800 8px system-ui,sans-serif;color:#b3261e;border:2px solid #b3261e;border-radius:4px;background:#fffd;padding:1px 2px}</style>
 </head><body><div id="app"><div class="page" id="page"></div></div>
 <script src="./tracker-config.js"></script><script>/* Voice selection, phoneme speech normalization, deterministic audio hashing, and Chinese/English splitting for speech. Pure functions: tested with mocked voice lists in test/voice-test.js */
 window.LN_VOICE = (function () {
@@ -1951,7 +1952,7 @@ var STICK2 = ['🐶🐱🐰🐻🐹🐭🐮🐷🐵🐔🦉🦇🐊🦈🐳🦭�
 STICK2.forEach(function (pg) { Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(pg), function (x) { return x.segment; }).forEach(function (e) { if (STICK.length < 100 && STICK.indexOf(e) < 0) STICK.push(e); }); });
 ['🌟', '💎', '👑', '🎀', '🧸', '🪐', '🍄', '🔔', '🎁', '🏅', '💖', '🧃'].forEach(function (e) { if (STICK.length < 100 && STICK.indexOf(e) < 0) STICK.push(e); });
 var STPAGES = [['📒', 'Sticker friends'], ['📒', 'Sticker friends'], ['🐾', 'More animals'], ['🍎', 'Yummy treats'], ['⚽', 'Games, sports & things that go']];
-function stickers(p) { var s = stars(p); return s < 200 ? Math.floor(s / 5) : Math.min(STICK.length, 40 + Math.floor((s - 200) / 25)); }
+function stickers(p) { var s = stars(p); if (!p.st15) p.st15 = { n: s < 200 ? Math.floor(s / 5) : Math.min(STICK.length, 40 + Math.floor((s - 200) / 25)), s: s }; return Math.min(STICK.length, p.st15.n + Math.floor(Math.max(0, s - p.st15.s) / 15)); }
 function nextStickerStars(n) { return n < 40 ? (n + 1) * 5 : 200 + (n - 39) * 25; }
 var SETBTN = '<button class="rbtn setbtn" data-act="settings" aria-label="settings" title="Settings">⚙️</button>'; /* 20 Dec 2026: ⚙️ on every screen */
 var SWITCH = '<a class="rbtn switchg" href="./index.html" aria-label="Switch game" title="All Games">🏠</a>'; /* 20 Dec 2026: 1-tap back to the All Games picker (index.html) */
@@ -1988,12 +1989,13 @@ function levels(c) {
  setPage(h);
  var cur = $('.tile.cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
 }
+function redeemed(p, g, i) { try { return JSON.parse(localStorage.getItem('brainGames.arcade')).kids[String(p.name).trim().toLowerCase()].red[g].indexOf(i) >= 0 ? ' redeemed' : ''; } catch (e) { return ''; } }
 function stickerBook() {
  var p = P(), n = stickers(p), s = stars(p), per = 20, h = '<button class="rbtn close" data-act="close">✕</button><h2>📒 ' + esc(p.name) + '’s stickers</h2>';
- h += '<p class="center stprog"><b>' + n + ' / ' + STICK.length + ' stickers</b> · ' + s + ' ⭐' + (n < STICK.length ? '<br><span class="small">' + (nextStickerStars(n) - s) + ' more ⭐ for the next sticker!</span>' : '<br><span class="small">You collected every sticker! 🎉</span>') + '</p>';
+ h += '<p class="center stprog"><b>' + n + ' / ' + STICK.length + ' stickers</b> · ' + s + ' ⭐' + (n < STICK.length ? '<br><span class="small">' + (p.st15.s + (n - p.st15.n + 1) * 15 - s) + ' more ⭐ for the next sticker!</span>' : '<br><span class="small">You collected every sticker! 🎉</span>') + '</p>';
  for (var pg = 0; pg < Math.ceil(STICK.length / per); pg++) {
   var a = pg * per, b = Math.min(STICK.length, a + per), got = Math.max(0, Math.min(b, n) - a), info = STPAGES[pg] || ['📒', 'Page ' + (pg + 1)];
-  h += '<div class="stpage"><div class="stpt">' + info[0] + ' Page ' + (pg + 1) + ' · ' + info[1] + ' <span>' + got + ' / ' + (b - a) + '</span></div><div class="stickers">' + STICK.slice(a, b).map(function (e, i) { return '<span class="' + (a + i < n ? 'got' : '') + '">' + (a + i < n ? e : '?') + '</span>'; }).join('') + '</div></div>';
+  h += '<div class="stpage"><div class="stpt">' + info[0] + ' Page ' + (pg + 1) + ' · ' + info[1] + ' <span>' + got + ' / ' + (b - a) + '</span></div><div class="stickers">' + STICK.slice(a, b).map(function (e, i) { return '<span class="' + (a + i < n ? 'got' + redeemed(p, 'little', a + i) : '') + '">' + (a + i < n ? e : '?') + '</span>'; }).join('') + '</div></div>';
  }
  modal(h, true);
 }
