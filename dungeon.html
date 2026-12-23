@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Dungeon Mini-Arcade</title>
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap');
@@ -29,9 +29,12 @@
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       max-width: 691px;
       aspect-ratio: 691 / 1180;
       max-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       background: #231c32;
       border: 3px solid #3d2c4d;
       border-radius: 18px;
@@ -39,6 +42,11 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+    @media (pointer: coarse) {
+      /* phones/tablets: keep a little clearance even where the browser reports no safe-area inset */
+      #app-shell { padding-top: max(8px, env(safe-area-inset-top, 0px)); padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+      #pass { padding-top: max(28px, env(safe-area-inset-top, 0px)); padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)); }
     }
     #fatal-error-banner {
       display: none;
@@ -562,6 +570,7 @@
           <span>BOW</span>
         </button>
       </div>
+      <button id="passchip" type="button">🎟️ My tokens</button>
     </div>
   </div>
 
@@ -2711,16 +2720,16 @@
         startBtn.style.display=selectedHeroId===player.hero.id?'none':'';
         startBtn.textContent='PLAY NEW GAME AS '+HEROES[selectedHeroId].name;}
       homeBtn.onclick=function(){
-        if(saved||(state!=='playing'&&state!=='transition'&&!perkBox.classList.contains('open')))return;
+        if(saved||(state!=='playing'&&state!=='transition'&&!perkBox.classList.contains('open'))){location.href=window.dgBackHref||'./index.html';return;}
         saved={state:state,at:gameNow()};pausedAt=saved.at;state='paused';screenShake=0;keys={};joyActive=false;resetJoystick();
         selectedHeroId=player.hero.id;bossShown=bossHud.style.display;bossHud.style.display='none';perkBox.style.display='none';
         overlayTitle.textContent='GAME PAUSED';overlayDesc.textContent='Resume your run, or pick a different hero to start a new one.';
-        renderHeroGrid();refreshMenu();overlay.classList.remove('hidden');};
-      resumeBtn.onclick=function(){
+        renderHeroGrid();refreshMenu();overlay.classList.remove('hidden');showBack();if(window.dgTopReset)window.dgTopReset();else overlay.scrollTop=0;};
+      resumeBtn.onclick=function(){if(window.dgTopReset)window.dgTopReset();
         clockOffset=performance.now()-saved.at;pausedAt=0;state=saved.state;saved=null;selectedHeroId=player.hero.id;
         bossHud.style.display=bossShown;perkBox.style.display='';overlay.classList.add('hidden');lastFrameMs=gameNow();};
-      var start9=startGame;startGame=function(){saved=null;pausedAt=0;perkBox.style.display='';start9();refreshMenu();};
-      var finish9=finishGame;finishGame=function(v,r){finish9(v,r);refreshMenu();};
+      var start9=startGame;startGame=function(){saved=null;pausedAt=0;perkBox.style.display='';start9();refreshMenu();hideBack();if(window.dgTopReset)window.dgTopReset();};
+      var finish9=finishGame;finishGame=function(v,r){finish9(v,r);refreshMenu();showBack();if(window.dgTopReset)window.dgTopReset();else overlay.scrollTop=0;};
       function store(){try{localStorage.setItem('dma-settings',JSON.stringify(opts));}catch(e){}}
       function applyOpts(){document.getElementById('controls').style.flexDirection=opts.left?'row-reverse':'';resizeCanvas();}
       function drawPanel(){
@@ -2732,9 +2741,13 @@
         row('Screen shake',[['On',true],['Off',false]],opts.shake,function(v){opts.shake=v;});
         row('Joystick side',[['Left',false],['Right',true]],opts.left,function(v){opts.left=v;});
         mk('button','settings-done','Done',panel).onclick=function(){panel.className='';};}
-      setBtn.onclick=function(){drawPanel();panel.className='open';};
+      setBtn.onclick=function(){drawPanel();panel.className='open';panel.scrollTop=0;};
       var render9=render;render=function(t){if(!opts.shake)screenShake=0;render9(t);};
-      applyOpts();refreshMenu();
+      var backBtn=document.createElement('a');backBtn.className='dgback';backBtn.id='dg-back-btn';backBtn.href=window.dgBackHref||'./index.html';backBtn.textContent=window.dgBackLabel||'← Home';overlay.insertBefore(backBtn,overlay.firstChild);
+      var hudBack=document.createElement('a');hudBack.className='dgback';hudBack.id='dg-hud-back';hudBack.href=window.dgBackHref||'./index.html';hudBack.textContent=window.dgBackLabel||'← Home';homeBtn.parentNode.insertBefore(hudBack,homeBtn);
+      function showBack(){backBtn.style.display='';}
+      function hideBack(){backBtn.style.display='none';}
+      applyOpts();refreshMenu();showBack();
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
       } else {
@@ -2742,12 +2755,29 @@
       }
     })();
   </script>
-<style>#pass{position:fixed;inset:0;z-index:99;background:#261e38;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:20px;text-align:center;overflow:auto}
+<style>#pass{position:fixed;inset:0;z-index:99;background:#261e38;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px));text-align:center;overflow:auto}
 #pass button,#pass select,#pass input,#passchip,#pass a{font:700 16px Fredoka,system-ui,sans-serif;padding:11px 18px;border-radius:12px;border:2px solid #2b1b3d;background:#f08a4b;color:#2b1b3d}
 #pass button:disabled{opacity:.4}#pass .note{max-width:380px;font:14px/1.5 system-ui,sans-serif;background:#fff7ed;color:#2b1b3d;border-radius:12px;padding:12px;margin:0}
-#passchip{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:50;padding:3px 12px;font-size:13px}</style>
-<div id="pass" role="dialog" aria-label="Play tokens"></div><button id="passchip" type="button">🎟️ My tokens</button>
+#controls{position:relative;padding-bottom:36px}
+#passchip{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:11;padding:3px 12px;font-size:13px}
+#pass button.dgon{background:#3cc46b;color:#fff;border-color:#1f6f38;box-shadow:0 0 0 3px #1f6f38}
+.dgback{font:700 15px Fredoka,system-ui,sans-serif;padding:6px 14px;border-radius:12px;border:2px solid #2b1b3d;background:#ffd166;color:#2b1b3d;cursor:pointer;text-decoration:none;display:inline-block}
+#hud .dgback{padding:2px 8px;font-size:13px;border-radius:9px}
+#overlay .dgback{margin-top:4px}
+#pass .dgback{background:#ffd166;color:#2b1b3d}</style>
+<div id="pass" role="dialog" aria-label="Play tokens"></div>
 <script>(function(){
+/* 23 Dec 2026: Back button. Goes to the notebook the child came from (?from=brain / ?from=little, set by the notebooks), else the same-site referrer, else the home picker. */
+function topReset(){try{window.scrollTo(0,0);}catch(e){}['overlay','pass','settings'].forEach(function(id){var e=document.getElementById(id);if(e)e.scrollTop=0;});}
+window.dgTopReset=topReset;
+var dgFrom=(function(){var f=null;try{f=new URLSearchParams(location.search).get('from');}catch(e){}
+ if(f==='brain'||f==='little'){try{sessionStorage.setItem('brainGames.dgFrom',f);}catch(e){}return f;}
+ try{if(document.referrer){var u=new URL(document.referrer);if(u.origin===location.origin){if(/brain-notebook\.html$/.test(u.pathname))return 'brain';if(/little-notebook\.html$/.test(u.pathname))return 'little';if(/index\.html$/.test(u.pathname)||/\/$/.test(u.pathname))return 'home';}}}catch(e){}
+ return 'home';})();
+window.dgBackHref=dgFrom==='brain'?'./brain-notebook.html':dgFrom==='little'?'./little-notebook.html':'./index.html';
+window.dgBackLabel=dgFrom==='brain'?'\u2190 Brain Game':dgFrom==='little'?'\u2190 Little Brain Game':'\u2190 Home';
+['dg-back-btn','dg-hud-back'].forEach(function(id){var a=document.getElementById(id);if(a){a.href=window.dgBackHref;a.textContent=window.dgBackLabel;}});
+function addBack(parent){var a=document.createElement('a');a.className='dgback';a.href=window.dgBackHref;a.textContent=window.dgBackLabel;parent.appendChild(a);return a;}
 var COST=1,GIVES=3,KEY='brainGames.arcade',box=document.getElementById('pass'),w;
 try{w=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(w))}catch(e){}}
@@ -2762,33 +2792,40 @@ function kids(){var m={};[['little','littleNotebook.v1'],['brain','brainNotebook
 function upgrade(d,k){if(d.red)return;var skip=typeof d.base==='number'?d.base:0,used=d.spent||0,base={little:0,brain:0},red={little:[],brain:[]};
   ['little','brain'].forEach(function(g){base[g]=Math.min(skip,k[g]);skip-=base[g];for(var i=base[g];i<k[g]&&used>0;i++,used--)red[g].push(i);});d.base=base;d.red=red;}
 function free(d,k){var l=[];['brain','little'].forEach(function(g){for(var i=d.base[g];i<k[g];i++)if(d.red[g].indexOf(i)<0)l.push([g,i]);});return l;}
-if(!w){w={kids:{},unlocked:false};kids().forEach(function(k){w.kids[k.id]={base:{little:k.little,brain:k.brain},red:{little:[],brain:[]},tokens:0}});save();}
+if(!w){w={kids:{},unlocked:false};kids().forEach(function(k){w.kids[k.id]={base:{little:0,brain:0},red:{little:[],brain:[]},tokens:0}});save();}
+/* 23 Dec 2026: stickers a child already had can be swapped too (Andrew's choice). Clear any saved starting baseline on every device; already-swapped stickers (red) stay swapped. */
+(function(){var ch=false;Object.keys(w.kids||{}).forEach(function(id){var d=w.kids[id];if(!d)return;
+  if(d.red){if(!d.base||typeof d.base!=='object'){d.base={little:0,brain:0};ch=true;}else if(d.base.little||d.base.brain){d.base.little=0;d.base.brain=0;ch=true;}}
+  else if(typeof d.base==='number'&&d.base){d.base=0;ch=true;}
+  if(d.base==null&&d.red){d.base={little:0,brain:0};ch=true;}});if(ch)save();})();
 var admin=false;
 function today(d){var t=new Date().toDateString();if(d.day!==t){d.day=t;d.played=0;}return d.played;}
 function me(){var l=kids(),k=l.filter(function(x){return x.id===w.cur})[0]||l[0];if(!k)return null;
-  w.cur=k.id;var d=w.kids[k.id]=w.kids[k.id]||{tokens:0};upgrade(d,k);save();return{k:k,d:d,free:free(d,k).length};}
+  w.cur=k.id;var d=w.kids[k.id]=w.kids[k.id]||{tokens:0};upgrade(d,k);if(!d.base||typeof d.base!=='object')d.base={little:0,brain:0};else{d.base.little=0;d.base.brain=0;}save();return{k:k,d:d,free:free(d,k).length};}
 function el(tag,text,fn){var e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;box.appendChild(e);return e;}
 function open(){box.innerHTML='';box.style.display='flex';if(!w.unlocked&&!admin)return ask(parent);
   w.limit=w.limit||3;
-  if(admin){el('h2','🛠️ Admin test mode');el('p','Unlimited games. No tokens used. Reload the page to leave.');el('button','Play',close);el('button','Exit admin',function(){admin=false;open()});return;}
+  if(admin){el('h2','🛠️ Admin test mode');el('p','Unlimited games. No tokens used. Reload the page to leave.');el('button','Play',close);el('button','Exit admin',function(){admin=false;open()});addBack(box);return;}
   var m=me();el('h2','🎟️ Play tokens');
   if(!m)el('p','Play the learning games first to make a player and earn stickers.');
   else{var s=el('select','');kids().forEach(function(k){var o=document.createElement('option');o.value=k.id;o.textContent=k.name;o.selected=k.id===w.cur;s.appendChild(o)});
     s.onchange=function(){w.cur=s.value;save();open()};
-    el('p','New stickers to spend: '+m.free+'. Tokens: '+m.d.tokens+'. Games today: '+today(m.d)+' of '+w.limit+'.');
+    el('p','Stickers to spend: '+m.free+'. Tokens: '+m.d.tokens+'. Games today: '+today(m.d)+' of '+w.limit+'.');
     el('button','Swap '+COST+' sticker for '+GIVES+' tokens',function(){free(m.d,m.k).slice(0,COST).forEach(function(x){m.d.red[x[0]].push(x[1])});m.d.tokens+=GIVES;save();open()}).disabled=m.free<COST;}
   el('button','Back to the game',close);el('a','Earn more stickers').href='./index.html';
-  el('button','Parent settings',function(){box.innerHTML='';ask(parent)});}
+  el('button','Parent settings',function(){box.innerHTML='';ask(parent)});addBack(box);topReset();}
 function ask(done){var p=12+Math.floor(Math.random()*8),q=3+Math.floor(Math.random()*7);
   el('h2','🔒 Ask a grown-up');el('p','Dear parents, this mini game is a little reward for your child’s hard work. By adding some fun to Brain Games, we hope to keep them motivated to learn: they answer questions, earn stickers and swap them for game time. You stay in charge. Unlock it only if you are comfortable, set the daily limit, and lock it any time. We suggest 3 games a day, after homework and revision. Thank you for cheering them on. Jiayou! 💪').className='note';el('p','Parents: give the positive value of x.');
   el('p','x² − '+(p-q)+'x − '+p*q+' = 0');var i=el('input','');i.type='password';i.inputMode='numeric';i.setAttribute('aria-label','Answer');
   el('button','Enter',function(){if(i.value==='88888'){admin=true;open()}else if(Number(i.value)===p){box.innerHTML='';done()}else open()});
-  if(w.unlocked)el('button','Cancel',open);el('a','Back to learning games').href='./index.html';}
+  if(w.unlocked)el('button','Cancel',open);el('a','Back to learning games').href='./index.html';addBack(box);topReset();}
 function parent(){box.innerHTML='';w.limit=w.limit||3;el('h2','👪 Parent settings');el('p','Games per day for each child:');
   [3,6,9].forEach(function(n){el('button',(w.limit===n?'✓ ':'')+n+' games'+(n===3?' (recommended)':''),function(){w.limit=n;save();parent()})});
-  el('button','Unlock mini game',function(){w.unlocked=true;save();open()});
-  el('button','Keep locked',function(){w.unlocked=false;save();open()});}
-function close(){box.style.display='none'}
+  var un=w.unlocked===true,ub=el('button',(un?'✓ ':'')+'Unlock mini game',function(){w.unlocked=true;save();parent()}),kb=el('button',(un?'':'✓ ')+'Keep locked',function(){w.unlocked=false;save();parent()});
+  (un?ub:kb).className='dgon';(un?ub:kb).setAttribute('aria-pressed','true');
+  el('p','Mini game: '+(un?'unlocked':'locked'));
+  el('button','Back to Play tokens',open);addBack(box);topReset();}
+function close(){box.style.display='none';topReset()}
 var last=0;
 function guard(e){var b=e.target.closest&&e.target.closest('#start-btn,#resume-btn');if(!b)return;
   function stop(){e.preventDefault();e.stopImmediatePropagation()}
