@@ -2371,29 +2371,32 @@ init();
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); passed = false; pinUsed = false; showCheck(); });
     c.appendChild(b);
   }
-  function panel(html) {
+  function panel(html, view) {
     var c = card(); if (!c) return null;
     var pnl = c.querySelector('.dgpanel');
-    var dgKeep = c.scrollTop;
+    /* 23 Dec 2026: keep the scroll position only when the same Parents view is redrawn; a different view opens at the top */
+    var dgSame = pnl !== null && pnl.dataset.dgview === view;
+    var dgKeep = dgSame ? c.scrollTop : 0;
     if (!c.dataset.dgh) { c.dataset.dgh = c.offsetHeight; c.dataset.dgmh = c.style.minHeight; }
     c.style.minHeight = c.dataset.dgh + 'px'; /* 23 Dec 2026: keep the card the same size while Parents panels are shown, so the centred card does not move */
     if (savedNodes === null) { savedNodes = [].slice.call(c.childNodes); savedNodes.forEach(function (n) { if (n.nodeType === 1) { n.dataset.dgdisp = n.style.display; n.style.display = 'none'; } else if (n.nodeType === 3) { n.__dgtext = n.nodeValue; n.nodeValue = ''; } }); }
     if (pnl) pnl.remove();
-    pnl = document.createElement('div'); pnl.className = 'dgpanel'; pnl.innerHTML = html; c.appendChild(pnl);
-    var oldSp = c.querySelector('.dgspacer'); if (oldSp) oldSp.remove();
+    pnl = document.createElement('div'); pnl.className = 'dgpanel'; pnl.dataset.dgview = view; pnl.innerHTML = html; c.appendChild(pnl);
+    ['.dgspacer'].concat(dgSame ? [] : ['.dgsetspacer']).forEach(function (sel) { var o = c.querySelector(sel); if (o) o.remove(); });
     if (dgKeep > 0 && c.scrollHeight - c.clientHeight < dgKeep) { var sp = document.createElement('div'); sp.className = 'dgspacer'; sp.setAttribute('aria-hidden', 'true'); sp.style.height = (dgKeep - (c.scrollHeight - c.clientHeight)) + 'px'; c.appendChild(sp); for (var gi = 0; gi < 4 && c.scrollHeight - c.clientHeight < dgKeep; gi++) sp.style.height = (parseFloat(sp.style.height) + dgKeep - (c.scrollHeight - c.clientHeight)) + 'px'; }
     c.scrollTop = dgKeep; /* 23 Dec 2026: keep the Settings scroll position when a Parents button redraws the panel */
-    if (c.scrollTop !== dgKeep) { var cFix = c, kFix = dgKeep; requestAnimationFrame(function () { if (kFix > 0 && cFix.scrollHeight - cFix.clientHeight < kFix && !cFix.querySelector('.dgspacer')) { var sp2 = document.createElement('div'); sp2.className = 'dgspacer'; sp2.setAttribute('aria-hidden', 'true'); sp2.style.height = (kFix - (cFix.scrollHeight - cFix.clientHeight)) + 'px'; cFix.appendChild(sp2); } var sp3 = cFix.querySelector('.dgspacer'); for (var gj = 0; sp3 && gj < 4 && cFix.scrollHeight - cFix.clientHeight < kFix; gj++) sp3.style.height = (parseFloat(sp3.style.height) + kFix - (cFix.scrollHeight - cFix.clientHeight)) + 'px'; cFix.scrollTop = kFix; }); }
+    if (!dgSame) { var cTop = c; requestAnimationFrame(function () { cTop.scrollTop = 0; }); }
+    if (dgSame && c.scrollTop !== dgKeep) { var cFix = c, kFix = dgKeep; requestAnimationFrame(function () { if (kFix > 0 && cFix.scrollHeight - cFix.clientHeight < kFix && !cFix.querySelector('.dgspacer')) { var sp2 = document.createElement('div'); sp2.className = 'dgspacer'; sp2.setAttribute('aria-hidden', 'true'); sp2.style.height = (kFix - (cFix.scrollHeight - cFix.clientHeight)) + 'px'; cFix.appendChild(sp2); } var sp3 = cFix.querySelector('.dgspacer'); for (var gj = 0; sp3 && gj < 4 && cFix.scrollHeight - cFix.clientHeight < kFix; gj++) sp3.style.height = (parseFloat(sp3.style.height) + kFix - (cFix.scrollHeight - cFix.clientHeight)) + 'px'; cFix.scrollTop = kFix; }); }
     return c.querySelector('.dgpanel');
   }
-  function backToSettings() { var c = card(); if (c && savedNodes !== null) { var pnl = c.querySelector('.dgpanel'); if (pnl) pnl.remove(); savedNodes.forEach(function (n) { if (n.nodeType === 1) { n.style.display = n.dataset.dgdisp || ''; delete n.dataset.dgdisp; } else if (n.nodeType === 3 && n.__dgtext !== undefined) { n.nodeValue = n.__dgtext; } }); } savedNodes = null; passed = false; pinUsed = false; addRow(); if (c.dataset.dgh) { c.style.minHeight = c.dataset.dgmh || ''; delete c.dataset.dgh; delete c.dataset.dgmh; } var spb = c.querySelector('.dgspacer'); if (spb) spb.remove(); }
+  function backToSettings() { var c = card(); if (c && savedNodes !== null) { var pnl = c.querySelector('.dgpanel'); if (pnl) pnl.remove(); savedNodes.forEach(function (n) { if (n.nodeType === 1) { n.style.display = n.dataset.dgdisp || ''; delete n.dataset.dgdisp; } else if (n.nodeType === 3 && n.__dgtext !== undefined) { n.nodeValue = n.__dgtext; } }); } savedNodes = null; passed = false; pinUsed = false; addRow(); if (c.dataset.dgh) { c.style.minHeight = c.dataset.dgmh || ''; delete c.dataset.dgh; delete c.dataset.dgmh; } ['.dgspacer', '.dgsetspacer'].forEach(function (sel) { var o = c.querySelector(sel); if (o) o.remove(); }); c.scrollTop = 0; var cB = c; requestAnimationFrame(function () { cB.scrollTop = 0; }); } /* 23 Dec 2026: Back to Settings opens at the top */
   function btn(p, label, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn dgbtn soft'; b.textContent = label; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); p.appendChild(b); return b; }
   function showCheck(bad) {
     var p0 = 12 + Math.floor(Math.random() * 8), q = 3 + Math.floor(Math.random() * 7);
     var p = panel('<button class="rbtn grey close" type="button" id="dgback">\u2715</button><h2>\uD83D\uDD12 Parents</h2>' +
       (bad ? '<p class="dgbad">Not quite. Here is a new question.</p>' : '') +
       '<p>Parents: give the positive value of x.</p><p class="dgeq">x\u00B2 \u2212 ' + (p0 - q) + 'x \u2212 ' + (p0 * q) + ' = 0</p>' +
-      '<input class="dgin" id="dgin" type="password" inputmode="numeric" autocomplete="off" aria-label="Answer">');
+      '<input class="dgin" id="dgin" type="password" inputmode="numeric" autocomplete="off" aria-label="Answer">', 'gate');
     if (!p) return;
     var inp = p.querySelector('#dgin');
     function enter() { var v = inp.value.trim(); if (v === '88888') { passed = true; pinUsed = true; showParent(); } else if (v !== '' && Number(v) === p0) { passed = true; pinUsed = false; showParent(); } else showCheck(true); }
@@ -2406,7 +2409,7 @@ init();
     var w = rd() || {}; var limit = w.limit || 3, un = w.unlocked === true;
     var p = panel('<button class="rbtn grey close" type="button" id="dgback">\u2715</button><h2>\uD83D\uDC6A Parent settings</h2>' +
       '<p class="dgnote">Dear parents, this mini game is a little reward for your child\u2019s hard work. By adding some fun to Brain Games, we hope to keep them motivated to learn: they answer questions, earn stickers and swap them for game time. You stay in charge. Unlock it only if you are comfortable, set the daily limit, and lock it any time. We suggest 3 games a day, after homework and revision. Thank you for cheering them on. Jiayou! \uD83D\uDCAA</p>' +
-      '<p>Mini game: <b id="dgstate">' + (un ? 'unlocked' : 'locked') + '</b></p><p>Games per day for each child:</p><div id="dglim"></div><div id="dgctl"></div>');
+      '<p>Mini game: <b id="dgstate">' + (un ? 'unlocked' : 'locked') + '</b></p><p>Games per day for each child:</p><div id="dglim"></div><div id="dgctl"></div>', 'parent');
     if (!p) return;
     var lim = p.querySelector('#dglim');
     [3, 6, 9].forEach(function (n) { btn(lim, (limit === n ? '\u2713 ' : '') + n + ' games' + (n === 3 ? ' (recommended)' : ''), function () { var x = rd() || { kids: {}, unlocked: false }; x.limit = n; wr(x); showParent(); }); });
