@@ -2797,9 +2797,33 @@ function guard(e){var b=e.target.closest&&e.target.closest('#start-btn,#resume-b
   var m=me(),play=b.id==='start-btn';
   if(play&&w.unlocked&&performance.now()-last<600)return;
   if(!w.unlocked||(play&&(!m||m.d.tokens<1||today(m.d)>=(w.limit||3)))){stop();if(e.type==='click'||e.type==='pointerdown')open();return;}
-  if(play){m.d.tokens--;today(m.d);m.d.played++;last=performance.now();save();}}
+  if(play){m.d.tokens--;today(m.d);m.d.played++;m.d.dgPlays=(typeof m.d.dgPlays==='number'&&isFinite(m.d.dgPlays)?m.d.dgPlays:0)+1;last=performance.now();save();try{dgTrack()}catch(e){}}}
 ['pointerdown','click','touchend'].forEach(function(t){window.addEventListener(t,guard,{capture:true,passive:false})});
+try{if(sessionStorage.getItem('brainGames.arcadeAdmin')==='1'){sessionStorage.removeItem('brainGames.arcadeAdmin');admin=true;}}catch(e){}
 document.getElementById('passchip').onclick=open;open();
 })();</script>
+<script src="./tracker-config.js"></script>
+<script>
+/* Usage tracker for the mini game (23 Dec 2026): invisible. Counts real plays started with PLAY (one token each), not resumes and not admin test mode.
+   Plays are counted per child on this device (brainGames.arcade.kids[child].dgPlays, the child picked in "My tokens"). Sends running totals. */
+(function(){
+ var KEY='brainGames.arcade';
+ function dev(){var id=null;try{id=localStorage.getItem('brainGames.deviceId');}catch(e){}
+  if(!id||!/^dev_[a-z0-9]{8}$/.test(id)){var abc='abcdefghijklmnopqrstuvwxyz0123456789',s='';for(var i=0;i<8;i++)s+=abc.charAt(Math.floor(Math.random()*abc.length));id='dev_'+s;try{localStorage.setItem('brainGames.deviceId',id);}catch(e){}}
+  return id;}
+ window.dgTrack=function(){try{
+  var url=(window.BRAINGAME_TRACKER_URL||'').trim();if(!url||typeof fetch!=='function')return;
+  var w=null;try{w=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!w||!w.kids)return;
+  var names={};[['littleNotebook.v1'],['brainNotebook.v1']].forEach(function(g){var o;try{o=JSON.parse(localStorage.getItem(g[0]));}catch(e){}
+   (o&&o.profiles||[]).forEach(function(p){if(p&&p.name){var k=String(p.name).trim().toLowerCase();if(!(k in names))names[k]=p.name;}});});
+  var list=[];Object.keys(w.kids).forEach(function(k){var d=w.kids[k]||{},n=d.dgPlays;list.push({player:names[k]||k,miniGamePlays:(typeof n==='number'&&isFinite(n)&&n>0)?Math.floor(n):0});});
+  if(!list.length)return;
+  fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({trackerV:2,game:'Mini Game',deviceId:dev(),timestamp:new Date().toISOString(),miniGame:list}),keepalive:true}).catch(function(){});
+ }catch(e){}};
+ setTimeout(window.dgTrack,2500);
+ window.addEventListener('online',function(){window.dgTrack();});
+})();
+</script>
 </body>
 </html>
