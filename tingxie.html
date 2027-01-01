@@ -32,10 +32,27 @@
 .tx-stars{font-size:3rem}
 </style>
 <style>/* tx-guard */html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>/* notebook look, to match Brain Notebook */
+body{min-height:100vh;background:#a8703f repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px,rgba(255,255,255,.05) 9px 11px,transparent 11px 23px)}
+.tx-root{min-height:0;max-width:540px;margin:0 auto;padding:14px 10px 10px;background:none;color:#1d1d1d}
+.tx-root .tx-wrap{min-height:calc(100vh - 24px);background:#fdfcf6 repeating-linear-gradient(180deg,transparent 0 33px,#bcd7f0 33px 35px);border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.35);padding:0 14px 20px}
+.tx-hdr{display:flex;align-items:center;gap:8px;margin:0 -14px 8px;padding:20px 12px 8px;background:#fdfcf6;border-bottom:3px solid #e46a6a}
+.tx-hdr h1{flex:1;margin:0;text-align:center;font-size:1.6rem}
+.tx-rb{width:46px;height:46px;flex:none;border:0;border-radius:50%;font-size:22px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#222;background:#d9d9d9;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}
+.tx-pill{background:#fff;border:3px solid #222;border-radius:20px;padding:4px 10px;font-family:'Luckiest Guy',sans-serif;white-space:nowrap}
+.tx-root .tx-btn{border:3px solid #222;border-radius:18px;color:#222;box-shadow:0 4px 0 #222}
+.tx-root .tx-on{background:#e84c3d;color:#fff}.tx-root .tx-go{background:#ffd23f}
+.tx-root .tx-card{background:none;border:0;box-shadow:none;padding:6px 0}
+.tx-modal .tx-card{background:#fdfcf6;border:3px solid #222;padding:16px;max-height:90vh;overflow:auto}
+#tx-hintbtn{display:none!important}
+.tx-root #tx-sent,.tx-root #tx-redo,.tx-root #tx-show{border:0;background:none;box-shadow:none;min-width:90px;font-size:.9rem}
+#tx-sent i,#tx-redo i,#tx-show i{display:flex;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;font-size:26px;font-style:normal;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+</style>
 </head>
 <body style="margin:0">
 <div class="tx-root" id="tx-app"><div class="tx-wrap">
-<div class="tx-row"><a class="tx-btn" href="./brain-notebook.html" style="text-decoration:none" aria-label="返回">⬅</a><h1 style="margin:0">听写小本子</h1></div>
+<div class="tx-hdr"><a class="tx-rb" href="./index.html" aria-label="All games" style="background:#ffe3b8">🏠</a><button class="tx-rb" onclick="txAbout()" aria-label="About">ℹ️</button><button class="tx-rb" id="tx-gear" aria-label="Settings" style="background:#ffd23f">⚙️</button><button class="tx-rb" id="tx-menu" aria-label="Back">⬅</button><h1>听写</h1><span class="tx-pill" id="tx-total">⭐ 0</span></div>
 <div id="tx-home">
 <div class="tx-row" id="tx-levels"></div>
 <div class="tx-row" id="tx-topics"></div>
@@ -51,11 +68,14 @@
 <div id="tx-clue"></div>
 <div class="tx-boxes" id="tx-boxes"></div>
 <div class="tx-msg" id="tx-msg" aria-live="polite"></div>
-<div class="tx-row tx-center"><button class="tx-btn" id="tx-hintbtn">英文提示</button><button class="tx-btn" id="tx-sent">🔊 听例句</button><button class="tx-btn" id="tx-redo">再写一次</button><button class="tx-btn" id="tx-show">看答案</button><button class="tx-btn tx-go" id="tx-next">下一个</button></div>
+<div class="tx-row tx-center"><button class="tx-btn" id="tx-hintbtn">英文提示</button><button class="tx-btn" id="tx-sent"><i style="background:#4a90d9">🔊</i>听例句</button><button class="tx-btn" id="tx-redo"><i style="background:#3cc46b">✏️</i>再写一次</button><button class="tx-btn" id="tx-show"><i style="background:#9b59b6">📖</i>看答案</button><button class="tx-btn tx-go" id="tx-next">下一个</button></div>
 </div>
 </div>
 <div class="tx-card" id="tx-end" hidden></div>
 </div>
+<div class="tx-modal" id="tx-set" hidden><div class="tx-card"><h2>设置 Settings</h2>
+<p>声音 Voice</p><div class="tx-row tx-center" id="tx-voices"></div><p>语速 Speed</p><div class="tx-row tx-center" id="tx-rates"></div>
+<div class="tx-row tx-center"><button class="tx-btn tx-go" id="tx-setok">OK</button></div></div></div>
 <div class="tx-modal" id="tx-modal" hidden><div class="tx-card">
 <h2>本周听写</h2>
 <p><b>孩子读的是</b></p><div class="tx-row tx-center" id="tx-streams"></div>
@@ -309,10 +329,13 @@ function txChar(n,run){
 function txMistake(word){
   const m=txLoad('mistakes',{});m[word]=1;txStore('mistakes',m);
 }
+const txKey=()=>{try{return 'best_'+(JSON.parse(localStorage.getItem('brainNotebook.v1')).cur||'')}catch(e){return 'best_'}};
+function txTotal(){$('total').textContent='⭐ '+Object.values(txLoad(txKey().slice(0),{})).reduce((a,b)=>a+b,0)}
 function txDone(){
   const w=S.queue[S.i],s=S.score;
   if(s.done)return;s.done=true;
   s.stars=s.shown?0:s.miss===0?3:s.miss<=2?2:1;
+  const best=txLoad(txKey(),{});best[w.word]=Math.max(best[w.word]||0,s.stars);txStore(txKey(),best);txTotal();
   [...$('boxes').children].forEach(b=>b.classList.remove('tx-active'));
   txClue(w);
   $('msg').textContent=w.word+'  '+(s.shown?'加油！下次再试一试。':'⭐'.repeat(s.stars));
@@ -361,8 +384,37 @@ $('save').onclick=()=>{
   $('modalmsg').textContent='已保存 '+good.length+' 个词。'+(bad.length?' 已跳过：'+bad.join(', '):'');
 };
 window.txStartSession=txStartSession;
+$('menu').onclick=()=>{if($('home').hidden)$('exit').onclick();else location.href='./brain-notebook.html'};
+function txVoiceSet(g){try{localStorage.setItem('brainGames.voiceGender',g);const st=JSON.parse(localStorage.getItem('brainNotebook.v1')),p=st.profiles.find(x=>x.id===st.cur);p.settings=p.settings||{};p.settings.voiceGender=g;localStorage.setItem('brainNotebook.v1',JSON.stringify(st))}catch(e){}}
+function txSettings(){
+  $('voices').innerHTML=$('rates').innerHTML='';
+  [['f','女声'],['m','男声']].forEach(([k,l])=>txButton($('voices'),l,txGender()===k,'',()=>{txVoiceSet(k);txSettings();txSpeak('书包')}));
+  [[0.85,'正常'],[0.6,'慢']].forEach(([k,l])=>txButton($('rates'),l,S.rate===k,'',()=>{S.rate=k;txStore('rate',k);$('speed').textContent=k===0.6?'语速：慢 0.6×':'语速：正常 0.85×';txSettings()}));
+}
+$('gear').onclick=()=>{txSettings();$('set').hidden=false};
+$('setok').onclick=()=>{$('set').hidden=true};
+txTotal();
 txRenderHome();
 })();
+</script>
+<script>/* tx-about */
+function txAbout(){
+if(document.getElementById('tx-about'))return;
+var d=document.createElement('div');d.id='tx-about';
+d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+d.innerHTML='<div style="background:#fffdf7;color:#222;border:3px solid #222;border-radius:20px;padding:18px;max-width:520px;max-height:85%;overflow:auto;font:16px/1.45 system-ui,sans-serif">'
++'<h2 style="margin:0 0 8px">About · 关于</h2>'
++'<h3>听写小本子 (Chinese / Higher Chinese)</h3>'
++'<p><b>P1–P3:</b> must-write characters from MOE’s 2024 (欢乐伙伴2.0) character lists.</p>'
++'<p><b>P4:</b> on the 2024 syllabus from 2027. MOE’s public page has only published the 2024 lists for P1–P3, so P4 will be added when the new list is available. Until then, use 本周 for school spelling lists.</p>'
++'<p><b>P5–P6:</b> the 2015 syllabus and 2015 character lists, for 2027. The Higher Chinese list was taken from a learning centre’s copy of MOE’s list.</p>'
++'<p>Example words and pinyin are added by this app, not by MOE.</p>'
++'<h3>Maths, English and Science</h3>'
++'<p>MOE’s current primary syllabuses are Mathematics (2021), English Language (2020) and Science (2023, P3–P6). The questions here are practice written to follow the MOE syllabus as closely as we can. They do not cover every topic and do not replace school materials.</p>'
++'<p>Not affiliated with or endorsed by MOE.</p>'
++'<button class="btn green" style="width:100%" onclick="document.getElementById(\'tx-about\').remove()">OK</button></div>';
+document.body.appendChild(d);
+}
 </script>
 <script>/* tx-guard: blocks pinch zoom, long-press menus and the Back button */
 (function(){

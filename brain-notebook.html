@@ -366,6 +366,7 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <style>.stickers span,.bstickers span{position:relative}</style>
 <style>/* tx-guard */html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<style>.tian{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:9px;font:700 27px/1 system-ui,sans-serif;color:#c0392b;border:2px solid #222;background:linear-gradient(#0000 calc(50% - 1px),#e9a39b 50%,#0000 calc(50% + 1px)),linear-gradient(90deg,#fff0 calc(50% - 1px),#e9a39b 50%,#fff0 calc(50% + 1px)),#fff}</style>
 </head><body><div id="app"><div class="page" id="page"></div></div>
 <script src="./tracker-config.js"></script><script>/* Brain Notebook — shared puzzle logic (used by the game and by verify.js) */
 (function (root) {
@@ -5139,8 +5140,9 @@ function stickerBook() {
  modal(h, true);
 }
 var SWITCH = '<a class="rbtn switchg" href="./index.html" aria-label="Switch game" title="All Games">🏠</a><button class="rbtn grey" onclick="txAbout()" aria-label="About" title="About">ℹ️</button>'; /* 20 Dec 2026: 1-tap back to the All Games picker (index.html) */
+function txStarsFor(id) { try { var b = JSON.parse(localStorage.getItem('tx_best_' + id)) || {}; return Object.keys(b).reduce(function (a, k) { return a + b[k]; }, 0); } catch (e) { return 0; } }
 function header(mid, back) {
- return '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings" aria-label="settings">⚙️</button>' + (back ? '<button class="rbtn grey" data-act="' + back + '" aria-label="menu">•••</button>' : '') + '<div class="lvl">' + mid + '</div><div class="pill" id="bulbs">' + bulbs() + ' 💡</div></div><div class="redline"></div>';
+ return '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings" aria-label="settings">⚙️</button>' + (back ? '<button class="rbtn grey" data-act="' + back + '" aria-label="back">⬅</button>' : '') + '<div class="lvl">' + mid + '</div><div class="pill" id="bulbs">' + bulbs() + ' 💡</div></div><div class="redline"></div>';
 }
 var nextTmr = null;
 function clearNextDelay() { if (nextTmr) { clearTimeout(nextTmr); nextTmr = null; } if (G) G.nextLock = false; }
@@ -5422,8 +5424,8 @@ function home() {
  var h = '<div class="hdr">' + SWITCH + '<button class="rbtn yellow" data-act="settings">⚙️</button><button class="pill" style="font-family:Clear,Hand;display:flex;align-items:center;gap:4px" data-act="players"><span style="width:26px;height:26px;display:inline-block">' + mascot('sm', p.color) + '</span>' + esc(p.name) + '</button><div class="lvl"></div><div class="pill" id="bulbs">' + p.bulbs + ' 💡</div></div><div class="redline"></div><div class="body">';
  h += '<div class="home-title">BRAIN NOTEBOOK</div><div class="mrow">' + mascot('happy', p.color) + '<div class="bubble">' + greet + '</div></div>';
  h += '<div class="cats">';
- CATS.forEach(function (c) { var l = BY[c.id], n = l.filter(function (q) { return p.done[q.id]; }).length, sc = catStars(p, c.id); h += '<button class="cat" style="background:' + c.color + '" data-act="cat" data-c="' + c.id + '"><span class="ic">' + c.icon + '</span><span class="nm">' + (S().lang === 'zh' ? c.zh : c.name) + '</span><span class="pc">' + n + ' / ' + l.length + ' · ' + catRange(c.id) + '</span><span class="sc">⭐ ' + sc + '</span><span class="bar"><i style="width:' + (100 * n / l.length) + '%"></i></span></button>'; });
- h += '<a class="cat" style="background:#b8372b;color:#fff;text-decoration:none" href="./tingxie.html"><span class="ic">写</span><span class="nm">听写小本子</span><span class="pc">华文 · 高级华文 P1–P3, P5–P6</span></a>';
+ CATS.forEach(function (c) { var l = BY[c.id], n = l.filter(function (q) { return p.done[q.id]; }).length, sc = catStars(p, c.id); h += '<button class="cat" style="background:' + c.color + '" data-act="cat" data-c="' + c.id + '"><span class="ic">' + (c.id === 'chi' ? '<b class="tian">汉</b>' : c.icon) + '</span><span class="nm">' + (S().lang === 'zh' ? c.zh : c.name) + '</span><span class="pc">' + n + ' / ' + l.length + ' · ' + catRange(c.id) + '</span><span class="sc">⭐ ' + sc + '</span><span class="bar"><i style="width:' + (100 * n / l.length) + '%"></i></span></button>'; });
+ h += '<a class="cat" style="background:#b8372b;color:#fff;text-decoration:none" href="./tingxie.html"><span class="ic"><b class="tian">写</b></span><span class="nm">听写小本子</span><span class="pc">华文 · 高级华文 P1–P3, P5–P6</span><span class="sc">⭐ ' + txStarsFor(p.id) + '</span></a>';
  h += '</div><button class="btn blue stkbtn" data-act="stickers">📒 My sticker book · ' + bstickers(p) + (bstickers(p) === 1 ? ' sticker' : ' stickers') + '</button><p class="small center">No ads. No shop. Just brains. 🧠<br>⭐ ' + starsTotal(p) + ' stars</p><p class="moenote">' + (S().lang === 'zh' ? '题目尽量贴近新加坡教育部（MOE）课程纲要。本游戏与教育部并无关联，也未获教育部认可。' : 'Questions follow the Singapore MOE syllabus as closely as we can. Not affiliated with or endorsed by MOE.') + '</p></div>';
  setPage(h);
 }
