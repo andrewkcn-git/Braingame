@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 
 
 <title>Brain Games · Pick a game</title>
@@ -69,6 +69,7 @@ h1{font-family:Lucky,Hand,cursive;font-weight:400;font-size:44px;letter-spacing:
 <meta name="apple-mobile-web-app-title" content="Brain Games">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<style>/* tx-guard */html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
 </head>
 <body>
 <main class="wrap">
@@ -93,13 +94,6 @@ h1{font-family:Lucky,Hand,cursive;font-weight:400;font-size:44px;letter-spacing:
     <span class="desc">1,233 levels · Brain Teasers, Maths, Physics, Science, English &amp; 华文</span>
     <span class="prog" id="prog-brain"><span class="prow"><span class="who" id="who-brain"></span><span class="cnt" id="cnt-brain">0 / 1,233 solved · Ready to start!</span></span><span class="bar"><i id="bar-brain"></i></span></span>
     <span class="play">Play ▶</span>
-   </a>
-   <a class="card brain" href="./tingxie.html">
-    <span style="font-size:96px;line-height:1.2">✍️</span>
-    <span class="age">P1–P3</span>
-    <span class="name">听写小本子</span>
-    <span class="desc">华文 · 高级华文 写字和听写（需要上网）</span>
-    <span class="play">开始 ▶</span>
    </a>
   </div>
   <p class="foot">Progress saves automatically on this device. No ads, no internet needed.</p>
@@ -141,4 +135,15 @@ h1{font-family:Lucky,Hand,cursive;font-weight:400;font-size:44px;letter-spacing:
 })();
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); }); }</script>
+<script>/* tx-guard: blocks pinch zoom, long-press menus and the Back button */
+(function(){
+var stop=function(e){e.preventDefault()};
+['gesturestart','gesturechange','dblclick'].forEach(function(n){document.addEventListener(n,stop,{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',function(e){if(!e.target.closest('input,textarea'))e.preventDefault()});
+function arm(){if(!(history.state&&history.state.txGuard))history.pushState({txGuard:1},'')}
+document.addEventListener('click',arm,true);
+window.addEventListener('popstate',arm);
+})();
+</script>
 </body></html>

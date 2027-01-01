@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 
 <title>Little Notebook</title>
 
@@ -329,6 +329,7 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe0c2;box-shadow:0 4px
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <style>.stickers span,.bstickers span{position:relative}span.redeemed::after{content:'REDEEMED';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:800 8px system-ui,sans-serif;color:#b3261e;border:2px solid #b3261e;border-radius:4px;background:#fffd;padding:1px 2px}</style>
+<style>/* tx-guard */html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
 </head><body><div id="app"><div class="page" id="page"></div></div>
 <script src="./tracker-config.js"></script><script>/* Voice selection, phoneme speech normalization, deterministic audio hashing, and Chinese/English splitting for speech. Pure functions: tested with mocked voice lists in test/voice-test.js */
 window.LN_VOICE = (function () {
@@ -2336,4 +2337,15 @@ init();
 })();
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); }); }</script>
+<script>/* tx-guard: blocks pinch zoom, long-press menus and the Back button */
+(function(){
+var stop=function(e){e.preventDefault()};
+['gesturestart','gesturechange','dblclick'].forEach(function(n){document.addEventListener(n,stop,{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',function(e){if(!e.target.closest('input,textarea'))e.preventDefault()});
+function arm(){if(!(history.state&&history.state.txGuard))history.pushState({txGuard:1},'')}
+document.addEventListener('click',arm,true);
+window.addEventListener('popstate',arm);
+})();
+</script>
 </body></html>
