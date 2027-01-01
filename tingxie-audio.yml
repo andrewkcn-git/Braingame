@@ -1,0 +1,28 @@
+name: Make Ting Xie audio
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - run: python tools/make_tingxie_audio.py
+      - name: Save the recordings, even if a few failed
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Ting Xie audio"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

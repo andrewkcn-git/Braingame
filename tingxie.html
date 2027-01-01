@@ -187,13 +187,63 @@ function txVoice(){
   const v=speechSynthesis.getVoices(),lang=x=>x.lang.replace('_','-').toLowerCase();
   return v.find(x=>lang(x)==='zh-sg')||v.find(x=>lang(x)==='zh-cn')||v.find(x=>/^(cmn|zh)-(hans|cmn)/.test(lang(x)));
 }
-function txSpeak(text){
-  if(!window.speechSynthesis){$('msg').textContent='这个浏览器不能朗读。';return}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text),v=txVoice();
+let txUtter=null,txTimer=null;
+function txNoSound(why){$('msg').textContent='没有声音？请调高媒体音量，并安装中文语音。(No sound: turn up media volume and install a Chinese voice. '+why+')'}
+function txSpeakDevice(text){
+  const synth=window.speechSynthesis;
+  if(!synth||!window.SpeechSynthesisUtterance){txNoSound('This browser has no speech.');return}
+  clearTimeout(txTimer);
+  // Some Android browsers drop a new sentence if cancel() runs while nothing is playing.
+  if(synth.speaking||synth.pending)synth.cancel();
+  synth.resume();
+  const u=txUtter=new SpeechSynthesisUtterance(text),v=txVoice();
   if(v)u.voice=v;
-  u.lang=v?v.lang:'zh-CN';u.rate=S.rate;
-  speechSynthesis.speak(u);
+  u.lang=v?v.lang:'zh-CN';u.rate=S.rate;u.volume=1;
+  let started=false;
+  u.onstart=()=>{started=true};
+  u.onerror=e=>{if(u===txUtter&&e.error!=='interrupted'&&e.error!=='canceled')txNoSound('Error: '+e.error)};
+  synth.speak(u);
+  txTimer=setTimeout(()=>{if(u===txUtter&&!started)txNoSound(v?'Voice did not start.':'No Chinese voice found.')},3000);
+}
+function txAudioHash(lang, text) {
+ var s = lang + '|' + text, bytes = [];
+ for (var i = 0; i < s.length; i++) {
+  var c = s.charCodeAt(i);
+  if (c < 0x80) bytes.push(c);
+  else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+  else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+   var c2 = s.charCodeAt(++i), cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+   bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+  } else bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+ }
+ var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+ for (var j = 0; j < bytes.length; j++) {
+  h1 ^= bytes[j]; h1 = Math.imul(h1, 0x01000193) >>> 0;
+  h2 ^= bytes[j]; h2 = Math.imul(h2, 0x01000193) >>> 0;
+ }
+ return (('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8)).slice(0, 10);
+}
+// Same female/male choice as Brain Game.
+function txGender(){
+  try{
+    const st=JSON.parse(localStorage.getItem('brainNotebook.v1')),p=st&&st.profiles.find(x=>x.id===st.cur),g=p&&p.settings&&p.settings.voiceGender;
+    if(g==='f'||g==='m')return g;
+    return localStorage.getItem('brainGames.voiceGender')==='m'?'m':'f';
+  }catch(e){return 'f'}
+}
+let txAudio=null;
+// Recorded voice first (same voices as Brain Game), tablet voice as backup.
+function txSpeak(text){
+  if(txAudio){txAudio.onerror=null;txAudio.pause()}
+  clearTimeout(txTimer);txUtter=null;
+  if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();
+  const a=txAudio=new Audio('./audio/'+txGender()+'/'+txAudioHash('zh',text)+'.mp3');
+  let failed=false;
+  const fail=()=>{if(failed||a!==txAudio)return;failed=true;txSpeakDevice(text)};
+  a.onerror=fail;
+  a.defaultPlaybackRate=a.playbackRate=S.rate===0.6?0.7:1;
+  const pr=a.play();
+  if(pr)pr.catch(fail);
 }
 if(window.speechSynthesis)speechSynthesis.getVoices();
 
