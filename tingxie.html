@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>听写小本子</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+.tx-root{--tx-ink:#22365c;--tx-blue:#2f6fed;--tx-green:#2e9e62;--tx-red:#e5533d;--tx-sun:#ffd34d;min-height:100vh;box-sizing:border-box;padding:16px 16px 40px 40px;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--tx-ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:linear-gradient(90deg,transparent 26px,#f29b9b 26px 28px,transparent 28px),repeating-linear-gradient(#fffefa 0 31px,#cfe0f5 31px 32px)}
+.tx-root *{box-sizing:border-box}
+.tx-wrap{max-width:960px;margin:auto}
+.tx-root h1{font-size:1.7rem;margin:0 0 12px;font-weight:900}
+.tx-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.tx-center{justify-content:center}
+.tx-btn{font:800 1rem Nunito,system-ui,sans-serif;color:var(--tx-ink);background:#fff;border:2px solid var(--tx-ink);border-radius:99px;padding:10px 18px;min-height:46px;cursor:pointer;touch-action:manipulation}
+.tx-btn small{display:block;font-size:.75rem;opacity:.75}
+.tx-topic{border-style:dashed;font-size:.85rem}
+.tx-on{background:var(--tx-blue);border-color:var(--tx-blue);color:#fff}
+.tx-go{background:var(--tx-sun)}
+.tx-btn:focus-visible{outline:3px solid var(--tx-red);outline-offset:2px}
+.tx-card{background:#fff;border:2px solid var(--tx-ink);border-radius:24px;padding:16px;margin-top:14px;box-shadow:0 5px 0 #22365c26;text-align:center}
+.tx-boxes{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:14px 0}
+.tx-grid-box{position:relative;border:3px solid var(--tx-green);border-radius:8px;background:#fff;touch-action:none}
+.tx-grid-box svg,.tx-target{position:absolute;inset:0;touch-action:none}
+.tx-active{border-color:var(--tx-blue);box-shadow:0 0 0 7px var(--tx-sun)}
+.tx-word{font-size:1.5rem;font-weight:900}
+.tx-msg{min-height:1.5em}
+.tx-modal{position:fixed;inset:0;background:#22365c99;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.tx-modal[hidden],.tx-root [hidden]{display:none}
+.tx-modal .tx-card{width:100%;max-width:520px}
+.tx-input{width:100%;font-size:1.2rem;padding:12px;border-radius:14px;border:2px solid var(--tx-ink);user-select:text;-webkit-user-select:text}
+.tx-stars{font-size:3rem}
+</style>
+</head>
+<body style="margin:0">
+<div class="tx-root" id="tx-app"><div class="tx-wrap">
+<div class="tx-row"><a class="tx-btn" href="./index.html" style="text-decoration:none" aria-label="所有游戏">🏠</a><h1 style="margin:0">听写小本子</h1></div>
+<div id="tx-home">
+<div class="tx-row" id="tx-levels"></div>
+<div class="tx-row" id="tx-topics"></div>
+<div class="tx-card">
+<p class="tx-msg" id="tx-info"></p>
+<div class="tx-row tx-center"><button class="tx-btn tx-go" id="tx-start">▶ 开始</button><button class="tx-btn" id="tx-parent">家长：添加本周听写</button></div>
+</div>
+</div>
+<div id="tx-play" hidden>
+<div class="tx-row" id="tx-modes"></div>
+<div class="tx-card">
+<div class="tx-row tx-center"><button class="tx-btn" id="tx-exit">✕ 退出</button><b id="tx-progress"></b><button class="tx-btn tx-go" id="tx-repeat">🔊 再听一次</button><button class="tx-btn" id="tx-speed"></button></div>
+<div id="tx-clue"></div>
+<div class="tx-boxes" id="tx-boxes"></div>
+<div class="tx-msg" id="tx-msg" aria-live="polite"></div>
+<div class="tx-row tx-center"><button class="tx-btn" id="tx-hintbtn">英文提示</button><button class="tx-btn" id="tx-sent">🔊 听例句</button><button class="tx-btn" id="tx-redo">再写一次</button><button class="tx-btn" id="tx-show">看答案</button><button class="tx-btn tx-go" id="tx-next">下一个</button></div>
+</div>
+</div>
+<div class="tx-card" id="tx-end" hidden></div>
+</div>
+<div class="tx-modal" id="tx-modal" hidden><div class="tx-card">
+<h2>本周听写</h2>
+<p><b>孩子读的是</b></p><div class="tx-row tx-center" id="tx-streams"></div>
+<p>请贴上词语（每个 1–4 个字），用逗号分开。新词表会取代旧的。</p>
+<textarea class="tx-input" id="tx-words" rows="4" placeholder="书包, 上学, 老师"></textarea>
+<p class="tx-msg" id="tx-modalmsg"></p>
+<div class="tx-row tx-center"><button class="tx-btn tx-go" id="tx-save">保存</button><button class="tx-btn" id="tx-close">关闭</button></div>
+</div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script>
+(function(){
+const TX_BANK=[
+{"word": "爸爸", "pinyin": "bàba", "english": "father", "sentence": "我爸爸很高。", "level": "P1", "topic": "FAMILY & PEOPLE"},
+{"word": "妈妈", "pinyin": "māma", "english": "mother", "sentence": "妈妈在做饭。", "level": "P1", "topic": "FAMILY & PEOPLE"},
+{"word": "哥哥", "pinyin": "gēge", "english": "elder brother", "sentence": "哥哥喜欢打球。", "level": "P1", "topic": "FAMILY & PEOPLE"},
+{"word": "姐姐", "pinyin": "jiějie", "english": "elder sister", "sentence": "姐姐会唱歌。", "level": "P1", "topic": "FAMILY & PEOPLE"},
+{"word": "弟弟", "pinyin": "dìdi", "english": "younger brother", "sentence": "弟弟在睡觉。", "level": "P1", "topic": "FAMILY & PEOPLE"},
+{"word": "妹妹", "pinyin": "mèimei", "english": "younger sister", "sentence": "妹妹很可爱。", "level": "P1", "topic": "FAMILY & PEOPLE"},
+{"word": "爷爷", "pinyin": "yéye", "english": "grandfather", "sentence": "爷爷在看报纸。", "level": "P2", "topic": "FAMILY & PEOPLE"},
+{"word": "奶奶", "pinyin": "nǎinai", "english": "grandmother", "sentence": "奶奶讲故事给我听。", "level": "P2", "topic": "FAMILY & PEOPLE"},
+{"word": "朋友", "pinyin": "péngyou", "english": "friend", "sentence": "他是我的好朋友。", "level": "P2", "topic": "FAMILY & PEOPLE"},
+{"word": "书包", "pinyin": "shūbāo", "english": "school bag", "sentence": "我的书包很重。", "level": "P1", "topic": "SCHOOL"},
+{"word": "学校", "pinyin": "xuéxiào", "english": "school", "sentence": "我们的学校很大。", "level": "P1", "topic": "SCHOOL"},
+{"word": "老师", "pinyin": "lǎoshī", "english": "teacher", "sentence": "老师对我们很好。", "level": "P1", "topic": "SCHOOL"},
+{"word": "同学", "pinyin": "tóngxué", "english": "classmate", "sentence": "我和同学一起玩。", "level": "P1", "topic": "SCHOOL"},
+{"word": "上学", "pinyin": "shàngxué", "english": "go to school", "sentence": "我每天坐车上学。", "level": "P1", "topic": "SCHOOL"},
+{"word": "铅笔", "pinyin": "qiānbǐ", "english": "pencil", "sentence": "我有两支铅笔。", "level": "P2", "topic": "SCHOOL"},
+{"word": "课本", "pinyin": "kèběn", "english": "textbook", "sentence": "请打开课本。", "level": "P2", "topic": "SCHOOL"},
+{"word": "图书馆", "pinyin": "túshūguǎn", "english": "library", "sentence": "我们去图书馆看书。", "level": "P2", "topic": "SCHOOL"},
+{"word": "写字", "pinyin": "xiězì", "english": "write words", "sentence": "他写字很认真。", "level": "P1", "topic": "SCHOOL"},
+{"word": "米饭", "pinyin": "mǐfàn", "english": "cooked rice", "sentence": "我吃了一碗米饭。", "level": "P1", "topic": "FOOD & DRINK"},
+{"word": "面包", "pinyin": "miànbāo", "english": "bread", "sentence": "早上我吃面包。", "level": "P1", "topic": "FOOD & DRINK"},
+{"word": "牛奶", "pinyin": "niúnǎi", "english": "milk", "sentence": "弟弟爱喝牛奶。", "level": "P1", "topic": "FOOD & DRINK"},
+{"word": "鸡蛋", "pinyin": "jīdàn", "english": "egg", "sentence": "妈妈煮了鸡蛋。", "level": "P2", "topic": "FOOD & DRINK"},
+{"word": "水果", "pinyin": "shuǐguǒ", "english": "fruit", "sentence": "多吃水果身体好。", "level": "P1", "topic": "FOOD & DRINK"},
+{"word": "苹果", "pinyin": "píngguǒ", "english": "apple", "sentence": "这个苹果很甜。", "level": "P2", "topic": "FOOD & DRINK"},
+{"word": "果汁", "pinyin": "guǒzhī", "english": "fruit juice", "sentence": "我想喝果汁。", "level": "P2", "topic": "FOOD & DRINK"},
+{"word": "喝水", "pinyin": "hē shuǐ", "english": "drink water", "sentence": "运动后要喝水。", "level": "P1", "topic": "FOOD & DRINK"},
+{"word": "食堂", "pinyin": "shítáng", "english": "canteen", "sentence": "我们在食堂吃东西。", "level": "P2", "topic": "FOOD & DRINK"},
+{"word": "今天", "pinyin": "jīntiān", "english": "today", "sentence": "今天是星期一。", "level": "P1", "topic": "TIME & WEATHER"},
+{"word": "明天", "pinyin": "míngtiān", "english": "tomorrow", "sentence": "明天我们去公园。", "level": "P1", "topic": "TIME & WEATHER"},
+{"word": "昨天", "pinyin": "zuótiān", "english": "yesterday", "sentence": "昨天下雨了。", "level": "P2", "topic": "TIME & WEATHER"},
+{"word": "早上", "pinyin": "zǎoshang", "english": "morning", "sentence": "早上我六点起床。", "level": "P1", "topic": "TIME & WEATHER"},
+{"word": "晚上", "pinyin": "wǎnshang", "english": "evening", "sentence": "晚上我看书。", "level": "P1", "topic": "TIME & WEATHER"},
+{"word": "下雨", "pinyin": "xià yǔ", "english": "to rain", "sentence": "外面下雨了。", "level": "P1", "topic": "TIME & WEATHER"},
+{"word": "天气", "pinyin": "tiānqì", "english": "weather", "sentence": "今天天气很好。", "level": "P2", "topic": "TIME & WEATHER"},
+{"word": "太阳", "pinyin": "tàiyáng", "english": "sun", "sentence": "太阳出来了。", "level": "P2", "topic": "TIME & WEATHER"},
+{"word": "星期", "pinyin": "xīngqī", "english": "week", "sentence": "一个星期有七天。", "level": "P2", "topic": "TIME & WEATHER"},
+{"word": "家人", "pinyin": "jiārén", "english": "family members", "sentence": "我爱我的家人。", "level": "P1", "topic": "HOME & PLACES"},
+{"word": "房子", "pinyin": "fángzi", "english": "house", "sentence": "这间房子很新。", "level": "P2", "topic": "HOME & PLACES"},
+{"word": "大门", "pinyin": "dàmén", "english": "main door", "sentence": "请关上大门。", "level": "P1", "topic": "HOME & PLACES"},
+{"word": "房间", "pinyin": "fángjiān", "english": "room", "sentence": "我的房间很干净。", "level": "P2", "topic": "HOME & PLACES"},
+{"word": "公园", "pinyin": "gōngyuán", "english": "park", "sentence": "我们在公园跑步。", "level": "P2", "topic": "HOME & PLACES"},
+{"word": "商店", "pinyin": "shāngdiàn", "english": "shop", "sentence": "商店里有很多玩具。", "level": "P2", "topic": "HOME & PLACES"},
+{"word": "巴士", "pinyin": "bāshì", "english": "bus", "sentence": "我坐巴士回家。", "level": "P2", "topic": "HOME & PLACES"},
+{"word": "回家", "pinyin": "huíjiā", "english": "go home", "sentence": "放学后我回家。", "level": "P1", "topic": "HOME & PLACES"},
+{"word": "开心", "pinyin": "kāixīn", "english": "happy", "sentence": "今天我很开心。", "level": "P1", "topic": "ACTIONS & FEELINGS"},
+{"word": "喜欢", "pinyin": "xǐhuan", "english": "to like", "sentence": "我喜欢画画。", "level": "P1", "topic": "ACTIONS & FEELINGS"},
+{"word": "看书", "pinyin": "kàn shū", "english": "read a book", "sentence": "哥哥在看书。", "level": "P1", "topic": "ACTIONS & FEELINGS"},
+{"word": "唱歌", "pinyin": "chànggē", "english": "sing", "sentence": "我们一起唱歌。", "level": "P2", "topic": "ACTIONS & FEELINGS"},
+{"word": "跑步", "pinyin": "pǎobù", "english": "run", "sentence": "爸爸每天跑步。", "level": "P2", "topic": "ACTIONS & FEELINGS"},
+{"word": "帮忙", "pinyin": "bāngmáng", "english": "help", "sentence": "我帮忙扫地。", "level": "P2", "topic": "ACTIONS & FEELINGS"},
+{"word": "生气", "pinyin": "shēngqì", "english": "angry", "sentence": "妹妹生气了。", "level": "P2", "topic": "ACTIONS & FEELINGS"},
+{"word": "睡觉", "pinyin": "shuìjiào", "english": "sleep", "sentence": "我九点睡觉。", "level": "P2", "topic": "ACTIONS & FEELINGS"},
+{"word": "小狗", "pinyin": "xiǎogǒu", "english": "puppy", "sentence": "小狗跑得很快。", "level": "P1", "topic": "ANIMALS & NATURE"},
+{"word": "小猫", "pinyin": "xiǎomāo", "english": "kitten", "sentence": "小猫在树下。", "level": "P1", "topic": "ANIMALS & NATURE"},
+{"word": "小鸟", "pinyin": "xiǎoniǎo", "english": "little bird", "sentence": "小鸟在唱歌。", "level": "P1", "topic": "ANIMALS & NATURE"},
+{"word": "大象", "pinyin": "dàxiàng", "english": "elephant", "sentence": "大象的鼻子很长。", "level": "P2", "topic": "ANIMALS & NATURE"},
+{"word": "老虎", "pinyin": "lǎohǔ", "english": "tiger", "sentence": "动物园里有老虎。", "level": "P2", "topic": "ANIMALS & NATURE"},
+{"word": "花朵", "pinyin": "huāduǒ", "english": "flower", "sentence": "花朵很美丽。", "level": "P2", "topic": "ANIMALS & NATURE"},
+{"word": "大树", "pinyin": "dàshù", "english": "big tree", "sentence": "门前有一棵大树。", "level": "P1", "topic": "ANIMALS & NATURE"},
+{"word": "青草", "pinyin": "qīngcǎo", "english": "green grass", "sentence": "牛在吃青草。", "level": "P2", "topic": "ANIMALS & NATURE"}
+];
+const TX_CAP=6;
+// MOE 欢乐伙伴2.0 识写字 (must-write characters). hc = Higher Chinese, cl = Chinese.
+const TX_CHARS={"hc": {"P1": "一二五口人木土马八也不女儿力禾立几七个可去日石子车四十巴士只尺山羊毛王三书包早午竹田刀网在上下大小来开火花面关两长广多少目手本工走飞门见又头牛井虫贝六支九什么文月天水寸方正反白古云后左右中间的同学朋友坐画回半元吃干肉鱼妈今米青豆香用牙巾以要冲凉东西雨说先点是皮衣和里还色红自己起好生果汁买斤它抱拿办法圆看扫地兄父母她他会你们爸打昨明节给快乐没有这老师每爪尖动物气园玩我弟妹站叫再公校姐常球跑步哥习到高兴心", "P2": "外丑加亲现合很出对年专听新吉岁平全家时龙祝您身体业真杯送主汽把请耳舌各爱草第非棵树排片林角共页空太阳朵笔音边向足往运奶远从直笑已经行才灯亮互相安旁光美丽想茶饭队找位星期进分完收拾爷卖教种员发灭坏都抓怕房住冷乌电闪风刮带伞放急问孩忘记爬枝跳眼睛鸟叶帮捉甜喜欢过机吗块跟娃吧最图象更鸡永百健康吹张卡礼桌写些宝猫狗总医丢晚梦那兔觉得前难易争吵应该伤容能呢作脸黄菜扁瓜比汤就拔哭黑考声话借次首英讲故事样具知道夜市烤炸踢楼静热闹颜椅海参观国游泳区处净坡洗告诉活约喝婆连忙猜渴重", "P3": "功当希望成为练努愿实课做交举件读遍双姓名胖懂聪意思卷因语奇怪信定蓝床按盖钟伙伴背表响睡改掉迟字陪变短绿化细根越着尾条阿姨哪喊服肚脑食彩傍脚或者特别号附近付钱情准备错推撞原谅弄破像及倒谁跌受扶谢赔留便堂镜病休息视轻脱路搬碰灵纸部接穿然台客厅始整齐让乱累汗鼻伸河救篮停满升题答拉船量夸童扔垃圾保持卫护脏周末仔啊决惊转怎追环袋装报组屋场辆浪费所品认如尽份晶狮虎旗世界华庆指弯颗座唱歌贴奋养虾森洞桥沿沙滩拍照讨论漂虽但仍假硬软慢苦灰嘴饿饱熊笨滚咬趣懒躺偷室吓逃痛冒抖敢班简单漫忍哈挖钻蛇俩舞泡结数圈却识代替低抬终于捞摘失金银试消等案万千减刻检查感"}, "cl": {"P1": "一二五口人木土八也不女儿力禾几七个可去日子车四十巴士只山羊毛王三书早午田刀在上下大小来开火关两长广多少目手本工门见又头牛贝六支九什么文月天水寸正反白古后左右中间面的同学画回包半元吃干肉虫今米豆用牙巾以要东西雨马先点是皮衣和里尺还自己好生果汁买斤它办法看父母她他会你们爸妈打昨明给快乐没有这老师每爪尖气玩我弟妹站叫再公园姐哥习起到高兴心", "P2": "外亲兄合很出对年专听平全家花时龙拿说身体业杯送主汽把朋友耳舌各非常片林色共页太阳云朵红音边向足往运动奶从笑坐校走行才安光美丽跑饭青星期香进物分完爷卖种员发坏抓怕房住乌电闪风带伞放问忘记飞鱼请鸟叶捉地方喜欢过机吗块跟跳象石更永远百岁吹卡写想宝猫爱狗总医丢那兔前难易争吵伤笔容作草黄菜扁瓜甜比哭黑考声话借次首英故事样具夜市炸鸡球楼灯排海步游泳区现处树净洗冲告诉活连忙凉脸", "P3": "功当成为就讲课做第交件读双名帮聪因语些奇怪信定梦喝蓝床伙伴背表响睡觉迟字真变短绿化细根条哪找孩已经脑食彩晚或者号扫都收知道应该错推破及爬怎扶意思谢钱张便堂病休息视轻路情脚接着穿然台客服始让重乱汗倒河救篮满像谁答拉最夸童扔垃圾拾保护脏啊亮惊能伸追得环袋组屋停场辆直所纸品吧认如晶新加坡国旗华庆礼颗唱歌呢奋养虾森桥沿沙滩棵图指急漂虽但假慢苦眼睛灰饿饱胖尾圆咬躺室吓掉痛冷敢班练简单桌肚哈闹虎蛇俩泡结数题却识别低抬终于捞摘失金银等万千立刻检查决"}};
+// A common word for each character, so 听写 can say which character is meant.
+const TX_CTX={"一":"一个","二":"二月","五":"五天","口":"人口","人":"人口","木":"木头","土":"土地","马":"马上","八":"八个","也":"也是","不":"不要","女":"女儿","儿":"女儿","力":"力气","禾":"禾苗","立":"站立","几":"几个","七":"七天","个":"一个","可":"可以","去":"过去","日":"日子","石":"石头","子":"日子","车":"车子","四":"四月","十":"十分","巴":"巴士","士":"巴士","只":"只有","尺":"尺子","山":"高山","羊":"山羊","毛":"毛巾","王":"王子","三":"三个","书":"书包","包":"书包","早":"早午","午":"早午","竹":"竹子","田":"田地","刀":"小刀","网":"鱼网","在":"现在","上":"马上","下":"上下","大":"大小","小":"小刀","来":"回来","开":"开火","火":"开火","花":"花朵","面":"见面","关":"关门","两":"两个","长":"长大","广":"广场","多":"多少","少":"多少","目":"眼目","手":"手工","本":"本子","工":"手工","走":"走路","飞":"飞机","门":"关门","见":"见面","又":"又要","头":"木头","牛":"水牛","井":"水井","虫":"昆虫","贝":"贝壳","六":"六岁","支":"一支","九":"九点","什":"什么","么":"什么","文":"中文","月":"二月","天":"五天","水":"水牛","寸":"一寸","方":"方向","正":"正在","反":"反对","白":"白云","古":"古老","云":"白云","后":"后面","左":"左右","右":"左右","中":"中文","间":"中间","的":"目的","同":"同学","学":"同学","朋":"朋友","友":"朋友","坐":"坐下","画":"图画","回":"回来","半":"一半","元":"公元","吃":"吃饭","干":"干净","肉":"猪肉","鱼":"鱼网","妈":"妈妈","今":"今天","米":"大米","青":"青草","豆":"黄豆","香":"很香","用":"用心","牙":"牙齿","巾":"毛巾","以":"可以","要":"不要","冲":"冲凉","凉":"冲凉","东":"东西","西":"东西","雨":"下雨","说":"说话","先":"先后","点":"九点","是":"也是","皮":"果皮","衣":"衣服","和":"和气","里":"里面","还":"还有","色":"颜色","红":"红色","自":"自己","己":"自己","起":"起来","好":"好人","生":"生日","果":"果皮","汁":"果汁","买":"买卖","斤":"一斤","它":"它们","抱":"拥抱","拿":"拿走","办":"办法","法":"办法","圆":"圆形","看":"看书","扫":"扫地","地":"土地","兄":"兄弟","父":"父母","母":"父母","她":"她们","他":"他们","会":"开会","你":"你们","们":"它们","爸":"爸爸","打":"打球","昨":"昨天","明":"明天","节":"节日","给":"送给","快":"快乐","乐":"快乐","没":"没有","有":"只有","这":"这里","老":"古老","师":"老师","每":"每天","爪":"爪子","尖":"笔尖","动":"动物","物":"动物","气":"力气","园":"公园","玩":"好玩","我":"我们","弟":"兄弟","妹":"妹妹","站":"站立","叫":"叫做","再":"再见","公":"公元","校":"学校","姐":"姐姐","常":"常常","球":"打球","跑":"跑步","步":"跑步","哥":"哥哥","习":"学习","到":"到处","高":"高山","兴":"高兴","心":"用心","外":"外面","丑":"小丑","加":"参加","亲":"亲人","现":"现在","合":"合作","很":"很香","出":"出去","对":"反对","年":"今年","专":"专心","听":"听话","新":"新年","吉":"吉利","岁":"六岁","平":"平安","全":"全部","家":"回家","时":"时间","龙":"龙舟","祝":"祝福","您":"您好","身":"身体","体":"身体","业":"作业","真":"真正","杯":"杯子","送":"送给","主":"主人","汽":"汽车","把":"把手","请":"请问","耳":"耳朵","舌":"舌头","各":"各种","爱":"爱心","草":"青草","第":"第一","非":"非常","棵":"一棵","树":"树叶","排":"排队","片":"卡片","林":"树林","角":"角落","共":"一共","页":"页数","空":"天空","太":"太阳","阳":"太阳","朵":"花朵","笔":"笔尖","音":"声音","边":"旁边","向":"方向","足":"足球","往":"往前","运":"运动","奶":"牛奶","远":"远近","从":"从来","直":"一直","笑":"笑话","已":"已经","经":"已经","行":"行走","才":"刚才","灯":"电灯","亮":"月亮","互":"互相","相":"互相","安":"平安","旁":"旁边","光":"阳光","美":"美丽","丽":"美丽","想":"想念","茶":"茶水","饭":"吃饭","队":"排队","找":"找到","位":"位子","星":"星期","期":"星期","进":"进来","分":"十分","完":"完成","收":"收拾","拾":"收拾","爷":"爷爷","卖":"买卖","教":"教室","种":"各种","员":"队员","发":"头发","灭":"灭火","坏":"损坏","都":"都是","抓":"抓住","怕":"害怕","房":"房间","住":"抓住","冷":"寒冷","乌":"乌云","电":"电灯","闪":"闪电","风":"大风","刮":"刮风","带":"带来","伞":"雨伞","放":"放学","急":"着急","问":"请问","孩":"孩子","忘":"忘记","记":"忘记","爬":"爬树","枝":"树枝","跳":"跳舞","眼":"眼目","睛":"眼睛","鸟":"小鸟","叶":"树叶","帮":"帮忙","捉":"捉鱼","甜":"甜蜜","喜":"喜欢","欢":"喜欢","过":"过去","机":"飞机","吗":"吗啡","块":"冰块","跟":"跟着","娃":"娃娃","吧":"好吧","最":"最后","图":"图画","象":"大象","更":"更加","鸡":"小鸡","永":"永远","百":"一百","健":"健康","康":"健康","吹":"吹风","张":"一张","卡":"卡片","礼":"送礼","桌":"桌子","写":"写字","些":"一些","宝":"宝贝","猫":"小猫","狗":"小狗","总":"总是","医":"医生","丢":"丢失","晚":"晚上","梦":"做梦","那":"那里","兔":"兔子","觉":"觉得","得":"觉得","前":"往前","难":"难过","易":"容易","争":"争吵","吵":"争吵","应":"应该","该":"应该","伤":"受伤","容":"容易","能":"能力","呢":"呢绒","作":"合作","脸":"脸色","黄":"黄豆","菜":"蔬菜","扁":"扁豆","瓜":"瓜果","比":"比较","汤":"米汤","就":"就是","拔":"拔草","哭":"大哭","黑":"黑色","考":"考试","声":"声音","话":"说话","借":"借书","次":"次序","首":"首先","英":"英文","讲":"讲故事","故":"讲故事","事":"讲故事","样":"样子","具":"玩具","知":"知道","道":"知道","夜":"夜晚","市":"城市","烤":"烤鸡","炸":"油炸","踢":"踢球","楼":"高楼","静":"安静","热":"热闹","闹":"热闹","颜":"颜色","椅":"椅子","海":"大海","参":"参加","观":"参观","国":"中国","游":"游泳","泳":"游泳","区":"地区","处":"到处","净":"干净","坡":"山坡","洗":"洗手","告":"告诉","诉":"告诉","活":"生活","约":"大约","喝":"喝水","婆":"外婆","连":"连忙","忙":"帮忙","猜":"猜想","渴":"口渴","重":"重要","功":"成功","当":"当然","希":"希望","望":"希望","成":"成功","为":"因为","练":"练习","努":"努力","愿":"愿意","实":"实在","课":"上课","做":"做事","交":"交给","举":"举手","件":"事件","读":"读书","遍":"一遍","双":"双手","姓":"姓名","名":"姓名","胖":"胖子","懂":"懂事","聪":"聪明","意":"愿意","思":"意思","卷":"试卷","因":"因为","语":"语文","奇":"奇怪","怪":"奇怪","信":"相信","定":"一定","蓝":"蓝色","床":"起床","按":"按时","盖":"盖子","钟":"时钟","伙":"伙伴","伴":"伙伴","背":"后背","表":"手表","响":"影响","睡":"睡觉","改":"改正","掉":"掉下","迟":"迟到","字":"汉字","陪":"陪伴","变":"变化","短":"长短","绿":"绿色","化":"变化","细":"仔细","根":"树根","越":"超越","着":"看着","尾":"尾巴","条":"面条","阿":"阿姨","姨":"阿姨","哪":"哪里","喊":"大喊","服":"衣服","肚":"肚子","脑":"电脑","食":"食物","彩":"色彩","傍":"傍晚","脚":"手脚","或":"或者","者":"或者","特":"特别","别":"特别","号":"号码","附":"附近","近":"附近","付":"付钱","钱":"付钱","情":"心情","准":"准备","备":"准备","错":"错误","推":"推开","撞":"相撞","原":"原谅","谅":"原谅","弄":"弄坏","破":"打破","像":"好像","及":"以及","倒":"摔倒","谁":"是谁","跌":"跌倒","受":"接受","扶":"扶手","谢":"感谢","赔":"赔偿","留":"留下","便":"方便","堂":"食堂","镜":"镜子","病":"生病","休":"休息","息":"休息","视":"电视","轻":"轻松","脱":"脱下","路":"马路","搬":"搬家","碰":"碰到","灵":"灵活","纸":"报纸","部":"部分","接":"接受","穿":"穿着","然":"当然","台":"阳台","客":"客厅","厅":"客厅","始":"开始","整":"整齐","齐":"整齐","让":"让开","乱":"混乱","累":"劳累","汗":"出汗","鼻":"鼻子","伸":"伸手","河":"河流","救":"救人","篮":"篮子","停":"停止","满":"满意","升":"升旗","题":"问题","答":"回答","拉":"拉手","船":"小船","量":"重量","夸":"夸奖","童":"儿童","扔":"扔掉","垃":"垃圾","圾":"垃圾","保":"保持","持":"保持","卫":"卫生","护":"爱护","脏":"肮脏","周":"周末","末":"周末","仔":"仔细","啊":"啊呀","决":"决定","惊":"惊奇","转":"转身","怎":"怎样","追":"追赶","环":"环境","袋":"口袋","装":"假装","报":"报纸","组":"组长","屋":"屋子","场":"操场","辆":"车辆","浪":"浪费","费":"浪费","所":"所以","品":"用品","认":"认识","如":"如果","尽":"尽力","份":"一份","晶":"水晶","狮":"狮子","虎":"老虎","旗":"升旗","世":"世界","界":"世界","华":"中华","庆":"庆祝","指":"手指","弯":"弯腰","颗":"一颗","座":"座位","唱":"唱歌","歌":"唱歌","贴":"张贴","奋":"兴奋","养":"养育","虾":"鱼虾","森":"森林","洞":"山洞","桥":"小桥","沿":"沿着","沙":"沙滩","滩":"沙滩","拍":"拍照","照":"拍照","讨":"讨论","论":"讨论","漂":"漂亮","虽":"虽然","但":"但是","仍":"仍然","假":"假装","硬":"坚硬","软":"柔软","慢":"快慢","苦":"辛苦","灰":"灰色","嘴":"嘴巴","饿":"饥饿","饱":"吃饱","熊":"狗熊","笨":"笨拙","滚":"打滚","咬":"咬住","趣":"有趣","懒":"懒惰","躺":"躺下","偷":"偷偷","室":"教室","吓":"吓人","逃":"逃走","痛":"疼痛","冒":"感冒","抖":"发抖","敢":"勇敢","班":"班级","简":"简单","单":"简单","漫":"浪漫","忍":"忍耐","哈":"哈欠","挖":"挖土","钻":"钻石","蛇":"毒蛇","俩":"他俩","舞":"跳舞","泡":"气泡","结":"结束","数":"数学","圈":"圆圈","却":"冷却","识":"认识","代":"代替","替":"代替","低":"高低","抬":"抬头","终":"终于","于":"终于","捞":"打捞","摘":"摘下","失":"失去","金":"金色","银":"银色","试":"试卷","消":"消失","等":"等待","案":"答案","万":"一万","千":"一千","减":"减少","刻":"立刻","检":"检查","查":"检查","感":"感谢"};
+const txStream=()=>txLoad('stream','hc')==='cl'?'cl':'hc';
+const TX_LEVELS=['ALL','THIS WEEK','MISTAKES','P1','P2','P3','P4','P5'];
+const TX_TOPICS=['ALL TOPICS',...new Set(TX_BANK.map(w=>w.topic))];
+const TX_LABELS={'ALL':'全部','THIS WEEK':'本周','MISTAKES':'错题本','ALL TOPICS':'全部主题','FAMILY & PEOPLE':'家人朋友','SCHOOL':'学校','FOOD & DRINK':'饮食','TIME & WEATHER':'时间天气','HOME & PLACES':'家和地方','ACTIONS & FEELINGS':'动作心情','ANIMALS & NATURE':'动物自然'};
+const TX_MODES={learn:'学一学',practice:'练一练',test:'听写'};
+const $=id=>document.getElementById('tx-'+id);
+const txLoad=(k,d)=>{try{return JSON.parse(localStorage.getItem('tx_'+k))??d}catch(e){return d}};
+const txStore=(k,v)=>{try{localStorage.setItem('tx_'+k,JSON.stringify(v))}catch(e){$('msg').textContent='无法在这台设备上保存。'}};
+const S={level:'ALL',topic:'ALL TOPICS',mode:'learn',queue:[],i:0,run:0,writers:[],stars:0,rate:txLoad('rate',0.85)};
+
+function txChar1(c,level){
+  const ctx=TX_CTX[c],py=window.pinyinPro?pinyinPro.pinyin(ctx,{type:'array'})[[...ctx].indexOf(c)]:'';
+  return {word:c,say:ctx+'的'+c,sentence:ctx,pinyin:py,english:'',level,topic:''};
+}
+function txFind(word){
+  if(TX_CTX[word])return txChar1(word,'');
+  return TX_BANK.find(w=>w.word===word)||{word,pinyin:window.pinyinPro?pinyinPro.pinyin(word):'',english:'',sentence:'',level:'',topic:''};
+}
+function txDeck(level){
+  if(level==='THIS WEEK')return txLoad('week',[]).map(txFind);
+  if(level==='MISTAKES')return Object.keys(txLoad('mistakes',{})).map(txFind);
+  const seen=new Set();
+  return ['P1','P2','P3'].filter(l=>level==='ALL'||level===l).flatMap(l=>[...TX_CHARS[txStream()][l]].filter(c=>!seen.has(c)&&seen.add(c)).map(c=>txChar1(c,l)));
+}
+// Topic filters use the themed two-character words; otherwise level decks are the MOE characters.
+function txFiltered(){
+  if(S.topic==='ALL TOPICS')return txDeck(S.level);
+  const deck=S.level==='THIS WEEK'||S.level==='MISTAKES'?txDeck(S.level):TX_BANK.filter(w=>S.level==='ALL'||w.level===S.level);
+  return deck.filter(w=>w.topic===S.topic);
+}
+
+function txButton(parent,html,on,cls,fn){
+  const b=document.createElement('button');
+  b.className='tx-btn '+cls+(on?' tx-on':'');b.innerHTML=html;b.setAttribute('aria-pressed',on);b.onclick=fn;
+  parent.appendChild(b);
+}
+function txRenderHome(){
+  $('levels').innerHTML=$('topics').innerHTML='';
+  TX_LEVELS.forEach(l=>txButton($('levels'),(TX_LABELS[l]||l)+'<small>'+txDeck(l).length+' 个</small>',S.level===l,'',()=>{S.level=l;S.topic='ALL TOPICS';txRenderHome()}));
+  TX_TOPICS.forEach(t=>txButton($('topics'),TX_LABELS[t]||t,S.topic===t,'tx-topic',()=>{S.topic=t;txRenderHome()}));
+  const n=txFiltered().length;
+  $('info').textContent=n?(txStream()==='hc'?'高级华文':'华文')+'：共 '+n+' 个，这一轮写 '+Math.min(n,TX_CAP)+' 个。':S.level==='THIS WEEK'?'还没有词表，请家长添加本周的词语。':S.level==='MISTAKES'?'这里没有错题。':'这里还没有词语，请选别的。';
+  $('start').disabled=!n;
+}
+function txView(name){['home','play','end'].forEach(v=>$(v).hidden=v!==name)}
+
+function txVoice(){
+  if(!window.speechSynthesis)return null;
+  const v=speechSynthesis.getVoices(),lang=x=>x.lang.replace('_','-').toLowerCase();
+  return v.find(x=>lang(x)==='zh-sg')||v.find(x=>lang(x)==='zh-cn')||v.find(x=>/^(cmn|zh)-(hans|cmn)/.test(lang(x)));
+}
+function txSpeak(text){
+  if(!window.speechSynthesis){$('msg').textContent='这个浏览器不能朗读。';return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text),v=txVoice();
+  if(v)u.voice=v;
+  u.lang=v?v.lang:'zh-CN';u.rate=S.rate;
+  speechSynthesis.speak(u);
+}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+
+function txStartSession(){
+  const seen=txLoad('seen',{});
+  S.queue=txFiltered().map(w=>({w,k:(seen[w.word]||0)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,TX_CAP).map(x=>x.w);
+  if(!S.queue.length)return;
+  S.i=0;S.stars=0;txView('play');txStartWord();
+}
+function txStop(){
+  S.run++;
+  S.writers.forEach(w=>{try{w.cancelQuiz()}catch(e){}});
+  S.writers=[];
+}
+// Call only from a tap handler, so the audio is allowed to play.
+function txStartWord(){
+  txStop();
+  const w=S.queue[S.i],test=S.mode==='test',chars=[...w.word];
+  S.score={miss:0,shown:false,done:false};
+  $('modes').innerHTML='';
+  Object.entries(TX_MODES).forEach(([k,label])=>txButton($('modes'),label,S.mode===k,'',()=>{S.mode=k;txStartWord()}));
+  $('progress').textContent='第 '+(S.i+1)+' / '+S.queue.length+' 个';
+  $('speed').textContent=S.rate===0.6?'语速：慢 0.6×':'语速：正常 0.85×';
+  $('clue').textContent='';
+  if(!test)txClue(w);
+  $('hintbtn').hidden=!w.english;
+  $('sent').hidden=!w.sentence;
+  $('next').hidden=true;$('show').hidden=S.mode==='learn';
+  $('msg').textContent=test?'听一听，写一写。':'请在黄框里写字。';
+  if(!window.HanziWriter){$('msg').textContent='写字板打不开，请检查网络后刷新。';return}
+  const size=Math.min(window.innerWidth<700?260:290,window.innerWidth-90),box=$('boxes'),run=S.run;
+  box.innerHTML='';
+  chars.forEach((c,n)=>{
+    const d=document.createElement('div');
+    d.className='tx-grid-box';d.style.width=d.style.height=size+6+'px';
+    d.innerHTML='<svg viewBox="0 0 100 100"><path d="M50 0V100M0 50H100" stroke="#2e9e62" stroke-width=".7" stroke-dasharray="3 3" fill="none"/></svg><div class="tx-target"></div>';
+    box.appendChild(d);
+    S.writers.push(HanziWriter.create(d.lastChild,c,{width:size,height:size,padding:18,leniency:1.4,
+      showCharacter:false,showOutline:!test,outlineColor:S.mode==='learn'?'#bbb':'#e4e4e4',strokeColor:'#22365c',drawingColor:'#2f6fed',drawingWidth:22,
+      onLoadCharDataError:()=>{if(run===S.run){S.score.shown=true;$('msg').textContent='有个字没有笔画资料。请检查网络，或跳过。';$('next').hidden=false}}}));
+  });
+  txSpeak(w.say||w.word);
+  txChar(0,run);
+}
+function txClue(w){
+  $('clue').innerHTML='';
+  [w.pinyin,S.mode==='test'?'':w.sentence].forEach((t,n)=>{
+    const p=document.createElement('div');p.textContent=t;if(!n)p.className='tx-word';$('clue').appendChild(p);
+  });
+}
+function txChar(n,run){
+  if(run!==S.run)return;
+  const boxes=$('boxes').children,writer=S.writers[n];
+  if(!writer)return txDone();
+  [...boxes].forEach((b,i)=>b.classList.toggle('tx-active',i===n));
+  boxes[n].scrollIntoView({block:'nearest',behavior:'smooth'});
+  const quiz=()=>{if(run!==S.run)return;writer.quiz({leniency:1.4,showHintAfterMisses:S.mode==='test'?false:S.mode==='practice'?2:3,
+    onMistake:d=>{if(run!==S.run)return;S.score.miss++;if(d.totalMistakes>=2)txMistake(S.queue[S.i].word)},
+    onComplete:()=>setTimeout(()=>txChar(n+1,run),350)})};
+  if(S.mode==='learn')writer.animateCharacter({onComplete:()=>setTimeout(()=>{if(run===S.run)writer.hideCharacter({onComplete:quiz})},500)});
+  else quiz();
+}
+function txMistake(word){
+  const m=txLoad('mistakes',{});m[word]=1;txStore('mistakes',m);
+}
+function txDone(){
+  const w=S.queue[S.i],s=S.score;
+  if(s.done)return;s.done=true;
+  s.stars=s.shown?0:s.miss===0?3:s.miss<=2?2:1;
+  [...$('boxes').children].forEach(b=>b.classList.remove('tx-active'));
+  txClue(w);
+  $('msg').textContent=w.word+'  '+(s.shown?'加油！下次再试一试。':'⭐'.repeat(s.stars));
+  if(S.mode==='test'&&!s.miss&&!s.shown){const m=txLoad('mistakes',{});delete m[w.word];txStore('mistakes',m)}
+  $('show').hidden=true;$('next').hidden=false;
+}
+$('start').onclick=txStartSession;
+$('repeat').onclick=()=>txSpeak(S.queue[S.i].say||S.queue[S.i].word);
+$('sent').onclick=()=>txSpeak(S.queue[S.i].sentence);
+$('speed').onclick=()=>{S.rate=S.rate===0.6?0.85:0.6;txStore('rate',S.rate);$('speed').textContent=S.rate===0.6?'语速：慢 0.6×':'语速：正常 0.85×';txSpeak(S.queue[S.i].say||S.queue[S.i].word)};
+$('hintbtn').onclick=()=>{$('msg').textContent='英文意思：'+S.queue[S.i].english};
+$('redo').onclick=txStartWord;
+$('show').onclick=()=>{
+  // Revealing the answer counts as a mistake.
+  txStop();S.score.shown=true;txMistake(S.queue[S.i].word);
+  S.writers=[...$('boxes').children].map((b,n)=>{
+    const t=b.lastChild;t.innerHTML='';
+    const size=b.clientWidth,h=HanziWriter.create(t,[...S.queue[S.i].word][n],{width:size,height:size,padding:18,strokeColor:'#e5533d'});
+    return h;
+  });
+  S.writers.forEach(h=>h.showCharacter());
+  txDone();
+};
+$('next').onclick=()=>{
+  const seen=txLoad('seen',{}),word=S.queue[S.i].word;
+  seen[word]=(seen[word]||0)+1;txStore('seen',seen);
+  S.stars+=S.score.stars||0;
+  if(++S.i<S.queue.length)return txStartWord();
+  txStop();txView('end');
+  $('end').innerHTML='<div class="tx-stars">🌟🏆🌟</div><h2>完成了！</h2><p class="tx-word">'+'得到 '+S.stars+' / '+S.queue.length*3+' 颗星</p><button class="tx-btn tx-go" id="tx-again">再玩一次</button> <button class="tx-btn" id="tx-back">选词语</button>';
+  $('again').onclick=txStartSession;$('back').onclick=$('exit').onclick;
+};
+$('exit').onclick=()=>{txStop();if(window.speechSynthesis)speechSynthesis.cancel();txView('home');txRenderHome()};
+function txStreams(){
+  $('streams').innerHTML='';
+  [['hc','高级华文'],['cl','华文']].forEach(([k,label])=>txButton($('streams'),label,txStream()===k,'',()=>{txStore('stream',k);txStreams();txRenderHome()}));
+}
+$('parent').onclick=()=>{txStreams();$('words').value=txLoad('week',[]).join(', ');$('modalmsg').textContent='';$('modal').hidden=false};
+$('close').onclick=()=>{$('modal').hidden=true};
+$('save').onclick=()=>{
+  const parts=$('words').value.split(/[,，、;；\s]+/).filter(Boolean);
+  const good=[...new Set(parts.filter(p=>/^[\u3400-\u9fff]{1,4}$/.test(p)))];
+  const bad=parts.filter(p=>!/^[\u3400-\u9fff]{1,4}$/.test(p));
+  if(!good.length){$('modalmsg').textContent='找不到中文词语，词表没有改变。';return}
+  txStore('week',good);S.level='THIS WEEK';S.topic='ALL TOPICS';txRenderHome();
+  $('modalmsg').textContent='已保存 '+good.length+' 个词。'+(bad.length?' 已跳过：'+bad.join(', '):'');
+};
+window.txStartSession=txStartSession;
+txRenderHome();
+})();
+</script>
+</body>
+</html>

@@ -1,11 +1,12 @@
 /* Brain Games — lightweight offline service worker */
-const CACHE_NAME = 'brain-games-v21';
+const CACHE_NAME = 'brain-games-v22';
 const SHELL = [
   './',
   './index.html',
   './dungeon.html',
   './little-notebook.html',
   './brain-notebook.html',
+  './tingxie.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -5422,6 +5422,7 @@ function home() {
  h += '<div class="home-title">BRAIN NOTEBOOK</div><div class="mrow">' + mascot('happy', p.color) + '<div class="bubble">' + greet + '</div></div>';
  h += '<div class="cats">';
  CATS.forEach(function (c) { var l = BY[c.id], n = l.filter(function (q) { return p.done[q.id]; }).length, sc = catStars(p, c.id); h += '<button class="cat" style="background:' + c.color + '" data-act="cat" data-c="' + c.id + '"><span class="ic">' + c.icon + '</span><span class="nm">' + (S().lang === 'zh' ? c.zh : c.name) + '</span><span class="pc">' + n + ' / ' + l.length + ' · ' + catRange(c.id) + '</span><span class="sc">⭐ ' + sc + '</span><span class="bar"><i style="width:' + (100 * n / l.length) + '%"></i></span></button>'; });
+ h += '<a class="cat" style="background:#b8372b;color:#fff;text-decoration:none" href="./tingxie.html"><span class="ic">写</span><span class="nm">听写小本子</span><span class="pc">华文 · 高级华文 P1–P3</span></a>';
  h += '</div><button class="btn blue stkbtn" data-act="stickers">📒 My sticker book · ' + bstickers(p) + (bstickers(p) === 1 ? ' sticker' : ' stickers') + '</button><p class="small center">No ads. No shop. Just brains. 🧠<br>⭐ ' + starsTotal(p) + ' stars</p><p class="moenote">' + (S().lang === 'zh' ? '题目尽量贴近新加坡教育部（MOE）课程纲要。本游戏与教育部并无关联，也未获教育部认可。' : 'Questions follow the Singapore MOE syllabus as closely as we can. Not affiliated with or endorsed by MOE.') + '</p></div>';
  setPage(h);
 }
