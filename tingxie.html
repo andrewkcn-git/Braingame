@@ -49,11 +49,15 @@ body{min-height:100vh;background:#a8703f repeating-linear-gradient(92deg,rgba(0,
 .tx-root #tx-sent,.tx-root #tx-redo,.tx-root #tx-show{border:0;background:none;box-shadow:none;min-width:90px;font-size:.9rem}
 #tx-sent i,#tx-redo i,#tx-show i{display:flex;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;font-size:26px;font-style:normal;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 </style>
+<style>@media (min-width:700px){.tx-root{max-width:860px}}
+#tx-topics,#tx-parent{display:none!important}
+</style>
 </head>
 <body style="margin:0">
 <div class="tx-root" id="tx-app"><div class="tx-wrap">
 <div class="tx-hdr"><a class="tx-rb" href="./index.html" aria-label="All games" style="background:#ffe3b8">🏠</a><button class="tx-rb" onclick="txAbout()" aria-label="About">ℹ️</button><button class="tx-rb" id="tx-gear" aria-label="Settings" style="background:#ffd23f">⚙️</button><button class="tx-rb" id="tx-menu" aria-label="Back">⬅</button><h1>听写</h1><span class="tx-pill" id="tx-total">⭐ 0</span></div>
 <div id="tx-home">
+<div class="tx-row" id="tx-stream"></div>
 <div class="tx-row" id="tx-levels"></div>
 <div class="tx-row" id="tx-topics"></div>
 <div class="tx-card">
@@ -194,7 +198,9 @@ function txButton(parent,html,on,cls,fn){
 }
 function txRenderHome(){
   $('levels').innerHTML=$('topics').innerHTML='';
-  TX_LEVELS.forEach(l=>txButton($('levels'),(TX_LABELS[l]||l)+'<small>'+(l==='P4'?'稍后添加':txDeck(l).length+' 个')+'</small>',S.level===l,'',()=>{S.level=l;S.topic='ALL TOPICS';txRenderHome()}));
+  $('stream').innerHTML='';
+  [['hc','高级华文'],['cl','华文']].forEach(([k,label])=>txButton($('stream'),label,txStream()===k,'',()=>{txStore('stream',k);txRenderHome()}));
+  TX_LEVELS.filter(l=>l!=='THIS WEEK'&&l!=='P4').forEach(l=>txButton($('levels'),(TX_LABELS[l]||l)+'<small>'+(l==='P4'?'稍后添加':txDeck(l).length+' 个')+'</small>',S.level===l,'',()=>{S.level=l;S.topic='ALL TOPICS';txRenderHome()}));
   TX_TOPICS.forEach(t=>txButton($('topics'),TX_LABELS[t]||t,S.topic===t,'tx-topic',()=>{S.topic=t;txRenderHome()}));
   const n=txFiltered().length;
   $('info').textContent=n?(txStream()==='hc'?'高级华文':'华文')+'：共 '+n+' 个，这一轮写 '+Math.min(n,TX_CAP)+' 个。':S.level==='THIS WEEK'?'还没有词表，请家长添加本周的词语。':S.level==='MISTAKES'?'这里没有错题。':'这里还没有词语，请选别的。';

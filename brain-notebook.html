@@ -367,6 +367,13 @@ a.switchg{text-decoration:none;color:inherit;background:#ffe3b8;font-size:22px}
 <style>.stickers span,.bstickers span{position:relative}</style>
 <style>/* tx-guard */html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
 <style>.tian{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:9px;font:700 27px/1 system-ui,sans-serif;color:#c0392b;border:2px solid #222;background:linear-gradient(#0000 calc(50% - 1px),#e9a39b 50%,#0000 calc(50% + 1px)),linear-gradient(90deg,#fff0 calc(50% - 1px),#e9a39b 50%,#fff0 calc(50% + 1px)),#fff}</style>
+<style>/* tablet-width layout on laptops */
+@media (min-width:700px){#app{max-width:860px}.cats{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(6,1fr)}}
+/* compact oral screen */
+#orchips{display:flex;flex-wrap:wrap;justify-content:center}
+#orchips .item{font-size:19px!important;padding:6px 12px!important;margin:3px!important;min-height:0}
+#qbody button[data-act="orask"],#qbody button[data-act="orpy"],button[data-act="ormod"],button[data-act="orsaid"]{font-size:16px!important;padding:7px 14px!important}
+</style>
 </head><body><div id="app"><div class="page" id="page"></div></div>
 <script src="./tracker-config.js"></script><script>/* Brain Notebook — shared puzzle logic (used by the game and by verify.js) */
 (function (root) {
@@ -6859,17 +6866,18 @@ function oralChips() {
 PLAYT.oral = function (q) {
   G.py = false;
   var big = 'class="btn blue" style="margin:4px"';
-  var h = '<div style="position:relative;max-width:420px;margin:0 auto 8px;padding:14px 6px;border:3px solid #222;border-radius:16px;background:#eaf6ff;text-align:center;font-size:44px">' + q.pic +
-    '<img src="./images/oral/' + q.img + '.png" alt="" onload="this.style.display=\'block\'" onerror="this.remove()" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:13px"></div>';
-  h += '<div style="text-align:center"><button ' + big + ' data-act="orask">🔊 Hear Question</button></div>';
+  var h = '<div style="position:relative;max-width:420px;margin:0 auto 8px;padding:4px 6px;border:3px solid #222;border-radius:16px;background:#eaf6ff;text-align:center;font-size:44px">' + q.pic +
+    '<img src="./images/oral/' + q.img + '.png" alt="" onload="this.style.display=\'block\';this.parentNode.style.height=\'32vh\'" onerror="this.remove()" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:13px"></div>';
+  h += '<div style="text-align:center"><button ' + big + ' data-act="orask">🔊 听问题</button></div>';
   if (q.asks[1]) h += '<div class="zh" style="text-align:center;font-size:20px;margin:6px 0">' + q.asks[1] + '</div>';
   h += '<div id="orchips" style="text-align:center;margin:8px 0">' + oralChips() + '</div>';
   h += '<div style="text-align:center"><button class="btn" data-act="orpy">拼音 Pinyin on / off</button></div><div id="ormodel" class="zh" style="font-size:20px;line-height:1.7;margin-top:8px" hidden></div>';
-  return { h: h, a: '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px">' + ['A', 'B', 'C'].map(function (n, i) { return '<button class="btn blue" data-act="ormod" data-i="' + i + '">🔊 Answer ' + n + '</button>'; }).join('') + '<button class="btn" style="background:#ffd23f" data-act="orsaid">I said it! ⭐</button></div>' };
+  return { h: h, a: '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px">' + ['A', 'B', 'C'].map(function (n, i) { return '<button class="btn blue" data-act="ormod" data-i="' + i + '">🔊 答案' + n + '</button>'; }).join('') + '<button class="btn" style="background:#ffd23f" data-act="orsaid">下一个 ⭐</button></div>' };
 };
 PLAYB.oral = function () {
   document.body.classList.add('lchi');
   Array.prototype.forEach.call(page.querySelectorAll('.bbar [data-act="hint"], .bbar [data-act="reveal"]'), function (b) { b.remove(); });
+  var bar = page.querySelector('.bbar'); if (bar) bar.style.display = 'none'; /* ⬅ at the top already goes to the levels */
 };
 A.orask = function () { speakOral(G.q.asks.join(''), 0.85); };
 A.orchip = function (el) { speakOral(G.q.chips[+el.dataset.i][0], 0.6); };
